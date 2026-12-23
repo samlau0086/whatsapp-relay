@@ -10,7 +10,7 @@ test("manual reply suggestion combines conversation context and assigned knowled
   ]);
 
   assert.match(engine, /export async function generateSalesReplySuggestion/);
-  assert.match(engine, /retrieveKnowledge\(\s*provider,\s*cfg\.account_id/);
+  assert.match(engine, /retrieveKnowledge\(\s*cfg\.account_id/);
   assert.match(engine, /customer_memory_facts/);
   assert.match(engine, /JOIN contacts co ON co\.id=c\.contact_id/);
   assert.match(engine, /customerProfile/);

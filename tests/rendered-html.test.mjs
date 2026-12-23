@@ -477,14 +477,10 @@ test("任务请求保持稳定，工作台接收 LiveChat 提醒但仅在收件�
 });
 
 test("agent provider reload selects the enabled provider", async () => {
-  const component = await readFile(new URL("../app/whatsapp-inbox.tsx", import.meta.url), "utf8");
+  const component = await readFile(new URL("../app/agent-provider-settings.tsx", import.meta.url), "utf8");
   assert.match(
     component,
-    /setProviderId\(value=>body\.data\.find\(item=>item\.enabled\)\?\.provider\?\?\(body\.data\.some\(item=>item\.provider===value\)\?value:"openai"\)\)/,
-  );
-  assert.doesNotMatch(
-    component,
-    /setProviderId\(value=>body\.data\.some\(item=>item\.provider===value\)\?value:\(body\.data\.find\(item=>item\.enabled\)\?\.provider\?\?"openai"\)\)/,
+    /setSelected\(body\.data\.find\(item => item\.enabled\)\?\.provider \?\? body\.data\[0\]\?\.provider \?\? ""\)/,
   );
 });
 

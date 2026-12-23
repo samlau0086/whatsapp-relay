@@ -37,6 +37,7 @@ async function migrateAgentSchemaOnce():Promise<void>{
   channelMigrations.push("116_livechat_session_boundaries.sql");
   channelMigrations.push("117_livechat_working_hours.sql");
   channelMigrations.push("118_agent_playground.sql");
+  channelMigrations.push("119_agent_embedding_provider.sql");
   const migrations=Boolean(schema.rows[0]?.channel_schema)?channelMigrations:[...legacyMigrations,...channelMigrations];
   for(const migration of migrations){
     const candidates=[join(process.cwd(),"migrations",migration),join(process.cwd(),"..","..","infra","postgres","migrations",migration),join(process.cwd(),"infra","postgres","migrations",migration)];

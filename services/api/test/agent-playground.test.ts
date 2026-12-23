@@ -97,3 +97,35 @@ test("Playground 复用 Agent 完全自动提示、账号规则、人设和历�
   assert.ok(!JSON.stringify(generated.snapshot).includes("api_key"));
   assert.ok(!queries.some(sql => /\bFROM (conversations|contacts|messages|orders)\b/.test(sql)));
 });
+
+test("Playground 对 ignore 或空正文重试，连续未回复明确失败，且嵌入配置独立", async t => {
+  const encrypted = (value: string) => encryptAtRest(value, config.DATA_ENCRYPTION_KEY);
+  t.mock.method(pool, "query", async (sql: string) => {
+    if (sql.includes("FROM agent_embedding_provider_settings")) return result([{ provider: "openai_compatible", model: "embedding-only", embedding_model: "embedding-only", base_url: "https://embedding.invalid", api_key_encrypted: encrypted("embedding-key") }]);
+    if (sql.includes("FROM agent_provider_settings")) return result([{ provider: "openai_compatible", model: "reply-only", base_url: "https://reply.invalid", api_key_encrypted: encrypted("reply-key") }]);
+    if (sql.includes("FROM account_knowledge_bases")) return result([{ knowledge_base_id: account }]);
+    return result();
+  });
+  let calls = 0, alwaysEmpty = false;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    const body = JSON.parse(String(options?.body));
+    const key = (options?.headers as Record<string, string>).authorization;
+    if (String(url).endsWith("/embeddings")) {
+      assert.equal(String(url), "https://embedding.invalid/embeddings");
+      assert.equal(body.model, "embedding-only"); assert.equal(key, "Bearer embedding-key");
+      return new Response(JSON.stringify({ data: [{ index: 0, embedding: Array(1536).fill(0.1) }] }));
+    }
+    assert.equal(String(url), "https://reply.invalid/chat/completions");
+    assert.equal(body.model, "reply-only"); assert.equal(key, "Bearer reply-key");
+    assert.deepEqual(body.response_format.json_schema.schema.properties.decision.enum, ["auto_reply"]);
+    assert.match(body.messages[0].content, /Every submitted customer message requires a nonempty reply/);
+    calls++;
+    const ignored = alwaysEmpty || calls === 1;
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ decision: ignored ? "ignore" : "auto_reply", reply: ignored ? "" : "请问需要哪类产品？", replyZh: "", confidence: 1, citations: [], reason: "测试" }) } }] }));
+  });
+  assert.equal((await generatePlaygroundReply(account, "What do you sell?", [])).decision.reply, "请问需要哪类产品？");
+  assert.equal(calls, 2);
+  alwaysEmpty = true; calls = 0;
+  await assert.rejects(generatePlaygroundReply(account, "你好", []), /agent_playground_reply_required/);
+  assert.equal(calls, 2);
+});

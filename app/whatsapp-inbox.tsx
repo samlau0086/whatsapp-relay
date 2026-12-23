@@ -58,6 +58,7 @@ import {IconButton, SectionNav, type SectionNavItem} from "./ui";
 import {CircleStop} from "lucide-react";
 import {LivechatConversionsPanel} from "./livechat-conversions";
 import {AgentPlayground} from "./agent-playground";
+import {AgentProviderSettings} from "./agent-provider-settings";
 
 const API_URL = (process.env.NEXT_PUBLIC_RELAY_API_URL ?? "").replace(/\/$/, "");
 const REMEMBER_LOGIN_KEY="relayRememberLogin";
@@ -6297,29 +6298,19 @@ function ProactiveOutreachSettingsPanel({token,accounts,onToken,onToast}:{token:
 type DefaultConversationMode="cautious"|"full"|"human_paused";
 function AiAgentSettingsPanel({token,accounts,onToken,onToast}:{token:string;accounts:Account[];onToken:(token:string)=>void;onToast:(text:string)=>void}){
   const [playgroundState,setPlaygroundState]=useState({busy:false,dirty:false});
-  const [providers,setProviders]=useState<Array<{provider:string;enabled:boolean;key_configured:boolean;api_key:string;base_url:string;model:string;embedding_model:string}>>([]);
-  const [providerId,setProviderId]=useState("openai"),[accountId,setAccountId]=useState(accounts[0]?.id??""),[kbs,setKbs]=useState<KnowledgeBaseItem[]>([]);
+  const [accountId,setAccountId]=useState(accounts[0]?.id??""),[kbs,setKbs]=useState<KnowledgeBaseItem[]>([]);
   const [settings,setSettings]=useState({enabled:false,defaultConversationMode:"human_paused" as DefaultConversationMode,persona:"You are a helpful, concise customer service agent.",replyLanguage:"auto",suggestionInstructions:"",timezone:"Asia/Shanghai",businessStart:"09:00",businessEnd:"18:00",confidenceThreshold:.8,followupEnabled:true,followupDelaysHours:[24,72],knowledgeBaseIds:[] as string[]}),[saving,setSaving]=useState(false);
-  const loadProvider=useCallback(async()=>{const result=await authorizedFetch("/api/v1/admin/agent-provider",token);if(result.token!==token)onToken(result.token);if(result.response.ok){const body=await result.response.json() as {data:typeof providers};setProviders(body.data);setProviderId(value=>body.data.find(item=>item.enabled)?.provider??(body.data.some(item=>item.provider===value)?value:"openai"));}},[token,onToken]);
   const loadAccount=useCallback(async()=>{if(!accountId)return;const [result,kbResult]=await Promise.all([authorizedFetch(`/api/v1/accounts/${accountId}/agent-settings`,token),authorizedFetch("/api/v1/knowledge-bases",token)]);if(result.token!==token)onToken(result.token);if(kbResult.token!==token)onToken(kbResult.token);if(kbResult.response.ok)setKbs((await kbResult.response.json()).data);if(result.response.ok){const body=await result.response.json() as Record<string,unknown>;setSettings({enabled:Boolean(body.enabled),defaultConversationMode:String(body.default_conversation_mode??"human_paused") as DefaultConversationMode,persona:String(body.persona??""),replyLanguage:String(body.reply_language??"auto"),suggestionInstructions:String(body.reply_suggestion_instructions??""),timezone:String(body.timezone??"UTC"),businessStart:String(body.business_start??"09:00").slice(0,5),businessEnd:String(body.business_end??"18:00").slice(0,5),confidenceThreshold:Number(body.confidence_threshold??.8),followupEnabled:body.followup_enabled!==false,followupDelaysHours:(body.followup_delays_hours as number[])??[24,72],knowledgeBaseIds:(body.knowledgeBaseIds as string[])??[]});}},[accountId,token,onToken]);
-  useEffect(()=>{const timer=window.setTimeout(()=>void loadProvider(),0);return()=>window.clearTimeout(timer);},[loadProvider]);
   useEffect(()=>{if(!accountId&&accounts[0]){const timer=window.setTimeout(()=>setAccountId(accounts[0].id),0);return()=>window.clearTimeout(timer);}},[accountId,accounts]);
   useEffect(()=>{const timer=window.setTimeout(()=>void loadAccount(),0);return()=>window.clearTimeout(timer);},[loadAccount]);
-  const provider=providers.find(item=>item.provider===providerId);
-  async function saveProvider(){if(!provider)return;setSaving(true);const result=await authorizedFetch(`/api/v1/admin/agent-provider/${providerId}`,token,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({enabled:provider.enabled,apiKey:provider.api_key.trim()||undefined,baseUrl:provider.base_url,model:provider.model,embeddingModel:provider.embedding_model})});if(result.token!==token)onToken(result.token);setSaving(false);onToast(result.response.ok?"Agent Provider 已保存":"Provider 保存失败");if(result.response.ok)await loadProvider();}
   async function saveAccount(){if(!accountId)return;setSaving(true);const result=await authorizedFetch(`/api/v1/accounts/${accountId}/agent-settings`,token,{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({...settings,businessDays:[1,2,3,4,5]})});if(result.token!==token)onToken(result.token);setSaving(false);onToast(result.response.ok?"账号 Agent 规则已保存":"账号 Agent 规则保存失败");}
-  const patchProvider=(change:Record<string,unknown>)=>setProviders(items=>items.map(item=>item.provider===providerId?{...item,...change}:item));
   const modeOptions:Array<{mode:DefaultConversationMode;title:string;description:string;icon:React.ReactNode}>=[
     {mode:"cautious",title:"谨慎接管",description:"可靠回复自动发送，证据不足时等待人工确认",icon:<ShieldCheck size={15}/>},
     {mode:"full",title:"完全接管",description:"Agent 可直接回复，无需人工确认",icon:<Bot size={15}/>},
     {mode:"human_paused",title:"人工接管",description:"新会话默认不自动回复或跟进",icon:<Users size={15}/>},
   ];
-  return <div className="agent-settings-grid">
-    <section className="provider-form agent-card">
-      <header><div><h2>Agent Provider</h2><p>用于回复决策、记忆整理和知识检索。</p></div></header>
-      <label>Provider<select value={providerId} onChange={event=>setProviderId(event.target.value)}><option value="openai">OpenAI</option><option value="openrouter">OpenRouter</option><option value="siliconflow">SiliconFlow</option><option value="openai_compatible">OpenAI Compatible</option></select></label>
-      {provider&&<><label className="provider-toggle"><input type="checkbox" checked={provider.enabled} onChange={event=>patchProvider({enabled:event.target.checked})}/><span>启用此 Provider</span></label><SecretField label="API Key" value={provider.api_key} onChange={value=>patchProvider({api_key:value})} placeholder="请输入 API Key" hint="密钥已加密保存；仅管理员可在此显示或复制。"/><label>Endpoint<input value={provider.base_url} onChange={event=>patchProvider({base_url:event.target.value})}/></label><label>生成模型<input value={provider.model} onChange={event=>patchProvider({model:event.target.value})}/></label><label>嵌入模型<input value={provider.embedding_model} onChange={event=>patchProvider({embedding_model:event.target.value})}/><small>必须返回 1536 维向量。</small></label><button className="primary-action" disabled={saving||!provider.api_key.trim()} onClick={()=>void saveProvider()}><Check size={14}/>保存 Provider</button></>}
-    </section>
+  return <div className="agent-settings-grid rd-agent-settings">
+    <AgentProviderSettings token={token} onToken={onToken}/>
     <section className="provider-form agent-card">
       <header><div><h2>账号自动化</h2><p>配置账号级 AI 能力和新会话默认接管方式；会话中仍可随时手动切换。</p></div></header>
       <label>WhatsApp 账号<select value={accountId} disabled={playgroundState.busy} onChange={event=>{const next=event.target.value;void(async()=>{if(playgroundState.dirty&&!await confirmAction("当前 Harness 规则尚未保存，切换账号会放弃这些修改。",{title:"放弃规则修改？",confirmLabel:"放弃并切换"}))return;setAccountId(next);})();}}>{accounts.map(account=><option value={account.id} key={account.id}>{account.name}</option>)}</select></label>
@@ -6339,8 +6330,8 @@ function AiAgentSettingsPanel({token,accounts,onToken,onToast}:{token:string;acc
       <label className="provider-toggle"><input type="checkbox" checked={settings.followupEnabled} onChange={event=>setSettings(value=>({...value,followupEnabled:event.target.checked}))}/><span>24 小时与 72 小时主动跟进</span></label>
       <fieldset className="kb-assignment"><legend>分配知识库</legend>{kbs.map(kb=><label key={kb.id}><input type="checkbox" checked={settings.knowledgeBaseIds.includes(kb.id)} onChange={event=>setSettings(value=>({...value,knowledgeBaseIds:event.target.checked?[...value.knowledgeBaseIds,kb.id]:value.knowledgeBaseIds.filter(id=>id!==kb.id)}))}/>{kb.name}</label>)}</fieldset>
       <button className="primary-action" disabled={saving||!accountId} onClick={()=>void saveAccount()}><Check size={14}/>保存账号规则</button>
-      {accountId&&<AgentPlayground key={accountId} accountId={accountId} token={token} onToken={onToken} onStateChange={setPlaygroundState}/>}
     </section>
+    {accountId&&<AgentPlayground key={accountId} accountId={accountId} token={token} onToken={onToken} onStateChange={setPlaygroundState}/>}
   </div>;
 }
 

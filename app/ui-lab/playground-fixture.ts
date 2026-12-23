@@ -8,6 +8,10 @@ export function createPlaygroundFixture() {
   };
   return async (path: string, method: string, body?: unknown) => {
     const data = body as Record<string, unknown> | undefined;
+    if (path === "/feedback") {
+      const samples = Object.entries(turns).flatMap(([session_id, items]) => items.filter(item => item.vote).map(item => ({ ...item, session_id })));
+      return { summary: { up: samples.filter(item => item.vote === "up").length, down: samples.filter(item => item.vote === "down").length }, data: samples };
+    }
     if (path === "/rules") {
       if (method === "PUT") rules = { instructions: String(data!.instructions), revision: rules.revision + 1 };
       return { ...rules };
@@ -29,5 +33,18 @@ export function createPlaygroundFixture() {
       vote: null, feedback_reason: "", context_snapshot: { harnessRevision: rules.revision, harnessRules: rules.instructions, model: "验收模拟" },
     };
     turns[session].push(turn); return turn;
+  };
+}
+
+export function createAgentProviderFixture() {
+  const values = { reply: { provider: "openai_compatible", enabled: true, api_key: "lab-reply-key", base_url: "https://reply.example.invalid/v1", model: "lab-reply-model" },
+    embedding: { provider: "openai_compatible", enabled: true, api_key: "lab-embedding-key", base_url: "https://embedding.example.invalid/v1", model: "lab-embedding-model" } };
+  return async (path: string, method: string, body?: unknown) => {
+    const kind = path.includes("embedding") ? "embedding" : "reply";
+    if (method === "PUT") {
+      const data = body as { enabled: boolean; apiKey?: string; baseUrl: string; model: string };
+      values[kind] = { ...values[kind], enabled: data.enabled, api_key: data.apiKey || values[kind].api_key, base_url: data.baseUrl, model: data.model };
+    }
+    return { data: [{ ...values[kind] }] };
   };
 }

@@ -4,7 +4,8 @@ import { Check, CircleStop, Ellipsis, Mail, MessageCircle, PanelRight, Pencil, S
 import { useEffect, useRef, useState } from "react";
 import { LivechatSessionBoundary } from "../livechat-session-boundary";
 import { AgentPlayground } from "../agent-playground";
-import { createPlaygroundFixture } from "./playground-fixture";
+import { AgentProviderSettings } from "../agent-provider-settings";
+import { createAgentProviderFixture, createPlaygroundFixture } from "./playground-fixture";
 import { AsyncState, Button, Dialog, Drawer, FormField, IconButton, Popover, SectionNav, type AsyncStatus, type SectionNavItem } from "../ui";
 
 const LAB_NAV_ITEMS: SectionNavItem<"channels" | "automation" | "orders">[] = [
@@ -15,6 +16,7 @@ const LAB_NAV_ITEMS: SectionNavItem<"channels" | "automation" | "orders">[] = [
 
 export function UiLab() {
   const [playgroundRequest] = useState(() => createPlaygroundFixture());
+  const [providerRequest] = useState(() => createAgentProviderFixture());
   const [editor, setEditor] = useState(false);
   const [endPreview, setEndPreview] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -115,6 +117,7 @@ export function UiLab() {
             <li key={item}><span className="rd-lab-record-index">0{index + 1}</span><span>{item}</span><span className="rd-lab-badge">已启用</span></li>)}</ul>
         </AsyncState></div>
       </section>
+      <AgentProviderSettings token="" onToken={() => {}} request={providerRequest} />
       <AgentPlayground accountId="lab-account" token="" onToken={() => {}} request={playgroundRequest} />
     </div>
     <Dialog open={editor} title="编辑渠道" description="网站客服 / 亚洲团队" busy={busy} initialFocus={input} onRequestClose={closeEditor}

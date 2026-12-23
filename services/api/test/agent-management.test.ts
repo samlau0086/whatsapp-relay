@@ -84,16 +84,16 @@ test("new conversations inherit the account default takeover mode without rewrit
 });
 
 test("OpenRouter and SiliconFlow agent provider presets are wired end to end",async()=>{
-  const server=await readFile(new URL("../src/server.ts",import.meta.url),"utf8");
+  const server=await readFile(new URL("../src/agent-providers.ts",import.meta.url),"utf8");
   const engine=await readFile(new URL("../src/agent-engine.ts",import.meta.url),"utf8");
   const runner=await readFile(new URL("../src/migrate-agent.ts",import.meta.url),"utf8");
   const migration=await readFile(new URL("../../../infra/postgres/migrations/022_agent_provider_presets.sql",import.meta.url),"utf8");
-  const ui=await readFile(new URL("../../../app/whatsapp-inbox.tsx",import.meta.url),"utf8");
-  assert.match(ui,/<option value="openrouter">OpenRouter<\/option>/);
-  assert.match(ui,/<option value="siliconflow">SiliconFlow<\/option>/);
+  const ui=await readFile(new URL("../../../app/agent-provider-settings.tsx",import.meta.url),"utf8");
+  assert.match(ui,/openrouter: "OpenRouter"/);
+  assert.match(ui,/siliconflow: "SiliconFlow"/);
   assert.match(server,/https:\/\/openrouter\.ai\/api\/v1/);
   assert.match(server,/https:\/\/api\.siliconflow\.cn\/v1/);
-  assert.match(server,/"openai","openrouter","siliconflow","openai_compatible"/);
+  for(const provider of ["openai","openrouter","siliconflow","openai_compatible"])assert.ok(server.includes(`provider: "${provider}"`));
   assert.match(engine,/provider\.provider==="siliconflow"\)requestBody\.dimensions=1536/);
   assert.match(runner,/022_agent_provider_presets\.sql/);
   assert.match(migration,/CHECK\(provider IN \('openai','openrouter','siliconflow','openai_compatible'\)\)/);

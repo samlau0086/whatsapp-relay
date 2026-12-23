@@ -28,6 +28,13 @@ export function registerAgentPlaygroundRoutes(app: FastifyInstance, generate: Pl
   }
   const options = { preHandler: [authenticate, access] };
   const base = "/api/v1/accounts/:id/agent-playground";
+  app.get(`${base}/feedback`, options, async request => {
+    const { id } = request.params as { id: string };
+    const values = [id, request.principal!.id];
+    const summary = await pool.query("SELECT count(*) FILTER (WHERE t.vote='up')::int up,count(*) FILTER (WHERE t.vote='down')::int down FROM agent_playground_turns t JOIN agent_playground_sessions s ON s.id=t.session_id WHERE s.account_id=$1 AND s.created_by=$2", values);
+    const samples = await pool.query("SELECT t.id,t.session_id,t.user_text,t.response,t.vote,t.feedback_reason,t.feedback_at,jsonb_build_object('harnessRevision',t.context_snapshot->'harnessRevision','harnessRules',t.context_snapshot->'harnessRules','model',t.context_snapshot->'model') context_snapshot FROM agent_playground_turns t JOIN agent_playground_sessions s ON s.id=t.session_id WHERE s.account_id=$1 AND s.created_by=$2 AND t.vote IS NOT NULL ORDER BY t.feedback_at DESC,t.id DESC LIMIT 100", values);
+    return { summary: summary.rows[0], data: samples.rows };
+  });
   app.get(`${base}/rules`, options, async request => {
     const { id } = request.params as { id: string };
     return (await pool.query("SELECT instructions,revision,updated_at FROM agent_harness_rules WHERE account_id=$1", [id])).rows[0]
@@ -84,7 +91,12 @@ export function registerAgentPlaygroundRoutes(app: FastifyInstance, generate: Pl
       return turn;
     } catch (error) {
       request.log.error({ err: error }, "playground generation failed");
-      return reply.code(502).send({ error: "generation_failed", message: "生成失败，请检查 Agent Provider 配置后重试。" });
+      const cause = error instanceof Error ? error.message : "";
+      const message = cause === "agent_playground_reply_required" ? "模型连续返回空回复或忽略，请调整回复模型或 Harness 规则后重试。"
+        : cause === "embedding_provider_not_configured" ? "请先配置并启用 text-embedding Provider，或取消分配知识库。"
+        : cause.startsWith("embedding_provider_") ? "知识检索失败，请检查独立的 text-embedding 配置及 1536 维向量设置。"
+        : "生成失败，请检查回复与建议 Provider 配置后重试。";
+      return reply.code(502).send({ error: "generation_failed", message });
     }
   });
   app.put(`${base}/sessions/:sessionId/turns/:turnId/feedback`, options, async (request, reply) => {
