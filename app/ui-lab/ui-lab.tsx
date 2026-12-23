@@ -1,9 +1,15 @@
 "use client";
 
-import { Check, CircleStop, Ellipsis, PanelRight, Pencil, Save, ShieldCheck, Trash2 } from "lucide-react";
+import { Check, CircleStop, Ellipsis, Mail, MessageCircle, PanelRight, Pencil, Save, Settings, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { LivechatSessionBoundary } from "../livechat-session-boundary";
-import { AsyncState, Button, Dialog, Drawer, FormField, IconButton, Popover, type AsyncStatus } from "../ui";
+import { AsyncState, Button, Dialog, Drawer, FormField, IconButton, Popover, SectionNav, type AsyncStatus, type SectionNavItem } from "../ui";
+
+const LAB_NAV_ITEMS: SectionNavItem<"channels" | "automation" | "orders">[] = [
+  { value: "channels", label: "消息渠道", icon: MessageCircle, group: "消息" },
+  { value: "automation", label: "AI 翻译", icon: Mail, group: "AI 与自动化" },
+  { value: "orders", label: "订单规则", icon: Settings, group: "业务" },
+];
 
 export function UiLab() {
   const [editor, setEditor] = useState(false);
@@ -18,6 +24,7 @@ export function UiLab() {
   const [status, setStatus] = useState<AsyncStatus>("ready");
   const [notice, setNotice] = useState("");
   const [loadingButton, setLoadingButton] = useState(false);
+  const [navValue, setNavValue] = useState<"channels" | "automation" | "orders">("channels");
   const submitLock = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const buttonTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -82,6 +89,11 @@ export function UiLab() {
           <FormField label="所属渠道">{props => <select {...props} defaultValue="livechat"><option value="livechat">Live Chat</option><option value="email">Email</option><option value="whatsapp">WhatsApp</option></select>}</FormField>
           <FormField label="只读编号">{props => <input {...props} disabled value="RD-2026-001" readOnly />}</FormField>
         </div>
+      </section>
+      <section className="rd-lab-section rd-lab-nav-example" aria-labelledby="nav-title">
+        <h2 id="nav-title">分组导航</h2>
+        <SectionNav label="验收分类" items={LAB_NAV_ITEMS} value={navValue} onChange={setNavValue} />
+        <p className="rd-lab-nav-state" aria-live="polite">当前分类：{LAB_NAV_ITEMS.find(item => item.value === navValue)?.label}</p>
       </section>
       <section className="rd-lab-section" aria-labelledby="boundary-title">
         <h2 id="boundary-title">会话结束</h2>

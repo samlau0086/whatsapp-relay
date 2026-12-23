@@ -54,6 +54,15 @@ try {
     assert.equal(await page.getByRole("status").textContent(), "示例会话已结束，未发送邮件");
     assert.equal(await page.locator(".rd-lab").evaluate(el => el.scrollWidth > el.clientWidth), false);
     assert.equal(await page.locator("img").evaluate(el => el.complete && el.naturalWidth > 0), true);
+    if (viewport.width <= 760) {
+      const navSelect = page.locator(".rd-section-nav-select select");
+      assert.equal(await navSelect.isVisible(), true);
+      await navSelect.selectOption("automation");
+    } else {
+      assert.equal(await page.getByRole("navigation", { name: "验收分类" }).isVisible(), true);
+      await page.getByRole("navigation", { name: "验收分类" }).getByRole("button", { name: "AI 翻译" }).click();
+    }
+    assert.equal(await page.locator(".rd-lab-nav-state").textContent(), "当前分类：AI 翻译");
     const loadingButton = page.getByRole("button", { name: "保存配置", exact: true });
     const before = await loadingButton.boundingBox();
     await loadingButton.click();

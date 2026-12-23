@@ -54,7 +54,7 @@ import {defaultTimelineRecipient,TimelineRecipientPicker,type TimelineRecipient}
 import {LivechatTranscriptDialog} from "./livechat-transcript-dialog";
 import {LivechatSessionBoundary} from "./livechat-session-boundary";
 import {LivechatEndDialog} from "./livechat-end-dialog";
-import {IconButton} from "./ui";
+import {IconButton, SectionNav, type SectionNavItem} from "./ui";
 import {CircleStop} from "lucide-react";
 import {LivechatConversionsPanel} from "./livechat-conversions";
 
@@ -1786,7 +1786,7 @@ export function WhatsAppInbox({initialView="inbox"}:{initialView?:WorkspaceView}
   if(!apiToken)return <><AccessPortal loading={false} onLogin={()=>setAuthOpen(true)}/>{authOpen&&<LoginDialog connected={false} token="" canClose onClose={()=>setAuthOpen(false)} onLogin={completeLogin} onLogout={logout}/>}</>;
 
   return (
-    <main className={`relay-shell ${filtersHidden ? "filters-hidden" : ""} ${conversationListHidden ? "conversation-list-hidden" : ""} ${!detailsOpen || !active ? "details-hidden" : ""}`}>
+    <main className={`relay-shell rd-workspace ${filtersHidden ? "filters-hidden" : ""} ${conversationListHidden ? "conversation-list-hidden" : ""} ${!detailsOpen || !active ? "details-hidden" : ""}`}>
       <ConfirmationHost />
       <PromptHost />
       {view === "inbox" && (
@@ -5096,10 +5096,10 @@ function formatDateTime(value:string){const date=new Date(value);return Number.i
 function deliveryText(status:string){return({queued:"排队中",dispatching:"发送中",sent:"已发送",delivered:"已送达",read:"已读",failed:"失败",uncertain:"待确认"} as Record<string,string>)[status]??status;}
 
 function AccessPortal({loading,onLogin}:{loading:boolean;onLogin:()=>void}){
-  return <main className="access-shell">
+  return <main className="access-shell rd-access">
     <header className="access-header"><Link className="access-brand" href="/" aria-label="RelayDesk 主页"><span><img src="/relaydesk-icon-64.png" width={36} height={36} alt=""/></span><b>RelayDesk</b></Link><span className="operator-badge">由 GeekMT 运营</span></header>
     <section className="access-hero" aria-labelledby="access-title">
-      <div className="access-copy"><span className="access-eyebrow">私有消息工作台</span><h1 id="access-title">清楚身份，再安全登录。</h1><p>RelayDesk 是 GeekMT 为获授权团队成员运营的内部消息工作台。这里使用的是 RelayDesk 坐席账号，不是 WhatsApp 或 Meta 账号。</p><button className="access-login" onClick={onLogin} disabled={loading}><ShieldCheck size={18}/>{loading?"正在检查会话…":"使用 RelayDesk 账号登录"}</button><small>没有账号？请联系你的 GeekMT 管理员。本站不会要求安装浏览器更新或远程控制软件。</small></div>
+      <div className="access-copy"><span className="access-eyebrow">GeekMT 私有消息工作台</span><h1 id="access-title">RelayDesk</h1><p>使用团队账号登录，处理经授权接入的客户会话。这里使用 RelayDesk 坐席账号，不是 WhatsApp 或 Meta 账号。</p><button className="access-login" onClick={onLogin} disabled={loading}><ShieldCheck size={18}/>{loading?"正在检查会话…":"使用 RelayDesk 账号登录"}</button><small>没有账号？请联系你的 GeekMT 管理员。本站不会要求安装浏览器更新或远程控制软件。</small></div>
       <aside className="trust-card" aria-label="身份与安全说明"><div className="trust-card-head"><ShieldCheck size={24}/><span><b>登录前请确认</b><small>保护你的账号和个人信息</small></span></div><ul><li><b>独立服务</b><span>RelayDesk 不属于 WhatsApp LLC 或 Meta Platforms，也未获其赞助或背书。</span></li><li><b>专用凭据</b><span>只输入管理员发放的 RelayDesk 邮箱与密码。不要输入 WhatsApp / Meta 密码、短信验证码或两步验证 PIN。</span></li><li><b>授权访问</b><span>此工作台仅供获授权的 GeekMT 团队成员处理已许可的业务会话。</span></li></ul></aside>
     </section>
     <section className="access-purpose" aria-label="服务说明"><div><MessageCircle size={20}/><span><b>服务用途</b><small>集中处理经授权接入的客户消息</small></span></div><div><Wifi size={20}/><span><b>连接方式</b><small>通过受管的 RelayDesk Agent 同步</small></span></div><div><ShieldCheck size={20}/><span><b>凭据用途</b><small>仅验证 RelayDesk 坐席身份</small></span></div></section>
@@ -5603,6 +5603,23 @@ function TemplateComposer({accountId,conversationId,token,onToken,onSent}:{accou
 }
 
 type SettingsTab="livechat"|"cloud"|"messenger"|"apiKeys"|"agent"|"tasks"|"proactive"|"knowledge"|"translation"|"speech"|"email"|"currency"|"productImport"|"orders";
+const SETTINGS_NAV:SectionNavItem<SettingsTab>[]=[
+  {value:"cloud",label:"WhatsApp API",icon:Phone,group:"消息渠道"},
+  {value:"messenger",label:"Messenger Pages",icon:Facebook,group:"消息渠道"},
+  {value:"livechat",label:"LiveChat",icon:MessageCircle,group:"消息渠道"},
+  {value:"apiKeys",label:"API 密钥",icon:ShieldCheck,group:"业务与权限"},
+  {value:"agent",label:"AI Agent",icon:Bot,group:"AI 与自动化"},
+  {value:"tasks",label:"任务 Agent",icon:Clock3,group:"AI 与自动化"},
+  {value:"proactive",label:"主动触达",icon:Send,group:"AI 与自动化"},
+  {value:"knowledge",label:"知识库",icon:BookOpen,group:"AI 与自动化"},
+  {value:"translation",label:"AI 翻译",icon:Languages,group:"AI 与自动化"},
+  {value:"speech",label:"AI 语音",icon:Mic,group:"AI 与自动化"},
+  {value:"email",label:"邮件发送",icon:Mail,group:"消息渠道"},
+  {value:"currency",label:"货币管理",icon:CreditCard,group:"业务与权限"},
+  {value:"productImport",label:"产品导入",icon:Sparkles,group:"业务与权限"},
+  {value:"orders",label:"订单设置",icon:ClipboardList,group:"业务与权限"},
+];
+
 const SETTINGS_TABS:ReadonlySet<SettingsTab>=new Set(["livechat","cloud","messenger","apiKeys","agent","tasks","proactive","knowledge","translation","speech","email","currency","productImport","orders"]);
 function SettingsPanel({token,role,accounts,onToken,onToast,onAccountsChanged}:{token:string;role:string;accounts:Account[];onToken:(token:string)=>void;onToast:(text:string)=>void;onAccountsChanged:()=>void}){
   const searchParams=useSearchParams();
@@ -5626,7 +5643,7 @@ function SettingsPanel({token,role,accounts,onToken,onToast,onAccountsChanged}:{
     window.history.replaceState(window.history.state,"",`/settings?${params.toString()}`);
   };
   if(role!=="admin")return <section className="management-panel"><EmptyState title="需要管理员权限" text="只有管理员可以查看或修改 AI Provider 与密钥配置。"/></section>;
-  return <section className="management-panel settings-panel"><header className="management-head"><div><span className="eyebrow">系统设置</span><h1>工作区配置</h1><p>集中管理 WhatsApp、Facebook Messenger、LiveChat、自动回复、知识库、Provider 和业务规则。</p></div></header><nav className="settings-tabs" aria-label="系统设置"><button className={tab==="cloud"?"active":""} onClick={()=>selectTab("cloud")}><Phone size={15}/>WhatsApp API</button><button className={tab==="messenger"?"active":""} onClick={()=>selectTab("messenger")}><Facebook size={15}/>Messenger Pages</button><button className={tab==="livechat"?"active":""} onClick={()=>selectTab("livechat")}><MessageCircle size={15}/>LiveChat</button><button className={tab==="apiKeys"?"active":""} onClick={()=>selectTab("apiKeys")}><ShieldCheck size={15}/>API 密钥</button><button className={tab==="agent"?"active":""} onClick={()=>selectTab("agent")}><Bot size={15}/>AI Agent</button><button className={tab==="tasks"?"active":""} onClick={()=>selectTab("tasks")}><Clock3 size={15}/>任务 Agent</button><button className={tab==="proactive"?"active":""} onClick={()=>selectTab("proactive")}><Send size={15}/>主动触达</button><button className={tab==="knowledge"?"active":""} onClick={()=>selectTab("knowledge")}><BookOpen size={15}/>知识库</button><button className={tab==="translation"?"active":""} onClick={()=>selectTab("translation")}><Languages size={15}/>AI 翻译</button><button className={tab==="speech"?"active":""} onClick={()=>selectTab("speech")}><Mic size={15}/>AI 语音</button><button className={tab==="email"?"active":""} onClick={()=>selectTab("email")}><Mail size={15}/>邮件发送</button><button className={tab==="currency"?"active":""} onClick={()=>selectTab("currency")}><CreditCard size={15}/>货币管理</button><button className={tab==="productImport"?"active":""} onClick={()=>selectTab("productImport")}><Sparkles size={15}/>产品导入</button><button className={tab==="orders"?"active":""} onClick={()=>selectTab("orders")}><ClipboardList size={15}/>订单设置</button></nav>{tab==="cloud"?<CloudApiSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="messenger"?<MessengerSettingsPanel token={token} onToken={onToken} onToast={onToast} onAccountsChanged={onAccountsChanged}/>:tab==="livechat"?<LivechatSettingsPanel token={token} onToken={onToken} onToast={onToast} onAccountsChanged={onAccountsChanged}/>:tab==="apiKeys"?<ApiKeySettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="agent"?<AiAgentSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="tasks"?<TaskAgentSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="proactive"?<ProactiveOutreachSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="knowledge"?<KnowledgeBaseSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="translation"?<TranslationSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="speech"?<TtsSettingsPanel token={token} role={role} onToken={onToken} onToast={onToast}/>:tab==="email"?<> <MailboxSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/><EmailSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/></> :tab==="currency"?<CurrencySettingsPanel token={token} role={role} onToken={onToken} onToast={onToast}/>:tab==="productImport"?<ProductImportSourcesPanel token={token} onToken={onToken} onToast={onToast}/>:<OrderSettingsPanel token={token} onToken={onToken} onToast={onToast}/>}</section>;
+  return <section className="management-panel settings-panel"><header className="management-head"><div><span className="eyebrow">系统设置</span><h1>工作区配置</h1><p>集中管理 WhatsApp、Facebook Messenger、LiveChat、自动回复、知识库、Provider 和业务规则。</p></div></header><div className="rd-settings-layout"><SectionNav label="设置分类" items={SETTINGS_NAV} value={tab} onChange={selectTab}/><div className="rd-settings-content">{tab==="cloud"?<CloudApiSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="messenger"?<MessengerSettingsPanel token={token} onToken={onToken} onToast={onToast} onAccountsChanged={onAccountsChanged}/>:tab==="livechat"?<LivechatSettingsPanel token={token} onToken={onToken} onToast={onToast} onAccountsChanged={onAccountsChanged}/>:tab==="apiKeys"?<ApiKeySettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="agent"?<AiAgentSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="tasks"?<TaskAgentSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="proactive"?<ProactiveOutreachSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="knowledge"?<KnowledgeBaseSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="translation"?<TranslationSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="speech"?<TtsSettingsPanel token={token} role={role} onToken={onToken} onToast={onToast}/>:tab==="email"?<> <MailboxSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/><EmailSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/></> :tab==="currency"?<CurrencySettingsPanel token={token} role={role} onToken={onToken} onToast={onToast}/>:tab==="productImport"?<ProductImportSourcesPanel token={token} onToken={onToken} onToast={onToast}/>:<OrderSettingsPanel token={token} onToken={onToken} onToast={onToast}/>}</div></div></section>;
 }
 
 type ApiKeyScope="products:read"|"products:write"|"messages:read"|"messages:send"|"conversations:write"|"contacts:write";
@@ -7184,7 +7201,7 @@ function WhatsAppAccountTransferDialog({sourceAccount,accounts,onClose,onTransfe
 function agentStatusText(status:string){return({pending:"待注册",online:"在线",offline:"离线",revoked:"已撤销"} as Record<string,string>)[status]??status;}
 function agentIsOnline(agent:ManagedAgent){if(agent.status!=="online"||!agent.last_seen_at)return false;return Date.now()-new Date(agent.last_seen_at).getTime()<45_000;}
 function formatLastSeen(value:string){const date=new Date(value),seconds=Math.max(0,Math.floor((Date.now()-date.getTime())/1000));if(seconds<60)return`${seconds} 秒前`;if(seconds<3600)return`${Math.floor(seconds/60)} 分钟前`;return date.toLocaleString("zh-CN");}
-function HelpPanel({onInbox,onAgents}:{onInbox:()=>void;onAgents:()=>void}){return <section className="management-panel help-panel"><header className="management-head"><div><span className="eyebrow">使用帮助</span><h1>RelayDesk 操作入口</h1><p>所有导航按钮现在都会进入对应的真实功能。</p></div></header><div className="help-grid"><button onClick={onInbox}><MessageCircle size={21}/><span><b>消息中心</b><small>查看 Agent 同步到 PostgreSQL 的真实会话和消息</small></span></button><button onClick={onAgents}><MonitorSmartphone size={21}/><span><b>Agent 管理</b><small>查看注册设备、版本、在线状态及绑定账号</small></span></button><div><ShieldCheck size={21}/><span><b>中心设置</b><small>点击左下角齿轮生成一次性注册码或退出登录</small></span></div><div><Wifi size={21}/><span><b>数据同步</b><small>Windows Agent 在线后，消息会自动进入中心工作台</small></span></div></div></section>;}
+function HelpPanel({onInbox,onAgents}:{onInbox:()=>void;onAgents:()=>void}){return <section className="management-panel help-panel"><header className="management-head"><div><span className="eyebrow">使用帮助</span><h1>RelayDesk 操作入口</h1><p>团队消息、设备连接与日常支持。</p></div></header><div className="help-grid"><button onClick={onInbox}><MessageCircle size={21}/><span><b>消息中心</b><small>处理客户会话与待回复消息</small></span></button><button onClick={onAgents}><MonitorSmartphone size={21}/><span><b>Agent 管理</b><small>查看注册设备、版本、在线状态及绑定账号</small></span></button><div><ShieldCheck size={21}/><span><b>中心设置</b><small>点击左下角齿轮生成一次性注册码或退出登录</small></span></div><div><Wifi size={21}/><span><b>数据同步</b><small>Windows Agent 在线后，消息会自动进入中心工作台</small></span></div></div></section>;}
 
 function NewConversationDialog({accounts,token,onToken,onClose,onCreated}:{accounts:Account[];token:string;onToken:(token:string)=>void;onClose:()=>void;onCreated:(conversationId:string,accountId:string,accessToken:string)=>Promise<void>}){
   const preferred=accounts.find(account=>account.status==="online")?.id??accounts[0]?.id??"";const [accountId,setAccountId]=useState(preferred);const [phone,setPhone]=useState("");const [whatsappUsername,setWhatsappUsername]=useState("");const [displayName,setDisplayName]=useState("");const [firstMessage,setFirstMessage]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");const account=accounts.find(item=>item.id===accountId);

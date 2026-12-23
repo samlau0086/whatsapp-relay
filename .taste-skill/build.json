@@ -1,0 +1,11 @@
+{
+ "page": null,
+ "url": "http://localhost:3000/",
+ "root": null,
+ "kind": "software",
+ "category": "私有消息工作台",
+ "primary": "使用 RelayDesk 账号登录",
+ "rounds": 3,
+ "start": "2026-12-23T04:11:38.051Z",
+ "by": "gate.mjs --start"
+}

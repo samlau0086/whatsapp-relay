@@ -18,6 +18,11 @@
 .rd-lab-section-head h2 { margin: 0; }
 .rd-lab-section-head label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
 .rd-lab-section-head select { min-height: 40px; max-width: 160px; padding: 6px 10px; border: 1px solid var(--rd-border); border-radius: var(--rd-radius); background: #fff; color: var(--rd-text); }
+.rd-lab-nav-example > .rd-section-nav { max-width: 440px; padding: 16px; border: 1px solid var(--rd-border); border-radius: 6px; background: #fff; }
+.rd-lab-nav-example .rd-section-nav-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rd-lab-nav-example .rd-section-nav-group > span { padding-left: 8px; }
+.rd-lab-nav-example .rd-section-nav-group > button { padding: 8px; }
+.rd-lab-nav-state { color: var(--rd-muted); font-size: 13px; }
 .rd-lab-records { min-height: 238px; border-top: 1px solid var(--rd-border); }
 .rd-lab-records ul { list-style: none; margin: 0; padding: 0; }
 .rd-lab-records li { min-height: 60px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; border-bottom: 1px solid #e6ece9; padding: 10px 0; }
@@ -37,5 +42,6 @@
   .rd-lab-content { padding: 24px 16px; }
   .rd-lab-heading h1 { font-size: 22px; }
   .rd-lab-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .rd-lab-nav-example .rd-section-nav-groups { grid-template-columns: minmax(0, 1fr); }
   .rd-lab-section-head { flex-wrap: wrap; }
 }

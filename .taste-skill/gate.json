@@ -1,0 +1,853 @@
+{
+ "start": "2026-12-23T04:11:38.051Z",
+ "round": 2,
+ "idle": 0,
+ "errors": 0,
+ "status": "fail",
+ "history": [
+  {
+   "at": "2026-12-23T04:13:14.776Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-23T04:15:37.805Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 22,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": null,
+  "url": "http://localhost:3000/",
+  "root": null,
+  "kind": "software",
+  "category": "私有消息工作台",
+  "primary": "使用 RelayDesk 账号登录",
+  "rounds": 3,
+  "start": "2026-12-23T04:11:38.051Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "b74401317e011d70:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "b74401317e011d70",
+ "page": "http://localhost:3000/",
+ "found": {
+  "fails": [
+   {
+    "check": "hero-fill",
+    "where": "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\"",
+    "msg": "the next section shows on the first screen: it starts at 828px on a 900px screen (the hero ends at 807px)",
+    "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-fill"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\""
+    ]
+   },
+   {
+    "check": "no-visual",
+    "where": "main.access-shell.rd-access > section.access-hero \"RelayDesk\"",
+    "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "no-visual"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-hero \"RelayDesk\""
+    ]
+   },
+   {
+    "check": "cta",
+    "where": "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\"",
+    "msg": "the last section before the footer ends with no button",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "cta"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\""
+    ]
+   },
+   {
+    "check": "copy-headline",
+    "where": "h1#access-title \"RelayDesk\"",
+    "msg": "\"RelayDesk\" does not name what is sold (geekmt, from the page title)",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-headline"
+    ],
+    "wheres": [
+     "h1#access-title \"RelayDesk\""
+    ]
+   },
+   {
+    "check": "copy-fact",
+    "where": "h1#access-title \"RelayDesk\"",
+    "msg": "the first screen holds no number, price, date, place, platform or genre",
+    "fix": "put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "copy-fact"
+    ],
+    "wheres": [
+     "h1#access-title \"RelayDesk\""
+    ]
+   },
+   {
+    "check": "moment-none",
+    "where": "(the page)",
+    "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+    "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "moment-none"
+    ],
+    "wheres": [
+     "(the page)"
+    ]
+   },
+   {
+    "check": "hero-screen",
+    "where": "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\"",
+    "msg": "the hero ends at 88px on a 900px screen, 812px above the fold: it ends at the fold, 1px either way (SR-1)",
+    "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-screen"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\""
+    ]
+   },
+   {
+    "check": "hero-screen",
+    "where": "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\"",
+    "msg": "812px of the next section shows on the first screen (from 88px on a 900px screen): nothing below the hero shows at load (SR-1)",
+    "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "hero-screen"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "main.access-shell.rd-access > section.access-purpose \"服务用途集中处理经授权接入的客户消息连接方式通过受管的 RelayDesk Ag\"",
+    "msg": "the section is 85px tall (0.1 screens), 815px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-purpose \"服务用途集中处理经授权接入的客户消息连接方式通过受管的 RelayDesk Ag\""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "main.access-shell.rd-access > footer.access-footer \"商标说明：WhatsApp 是 WhatsApp LLC 的商标；Meta 是 \"",
+    "msg": "the section is 92px tall (0.1 screens), 808px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > footer.access-footer \"商标说明：WhatsApp 是 WhatsApp LLC 的商标；Meta 是 \""
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\"",
+    "msg": "the section is 719px tall (0.8 screens), 181px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+    "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\""
+    ]
+   },
+   {
+    "check": "section-air",
+    "where": "main.access-shell.rd-access > section.access-hero / main.access-shell.rd-access > section.access-purpose",
+    "msg": "55px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+    "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-air"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-hero / main.access-shell.rd-access > section.access-purpose"
+    ]
+   },
+   {
+    "check": "section-air",
+    "where": "main.access-shell.rd-access > section.access-hero > aside.trust-card \"登录前请确认保护你的账号和个人信息独立服务RelayDesk 不属于 Whats\"",
+    "msg": "a top border across 100% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+    "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-air"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-hero > aside.trust-card \"登录前请确认保护你的账号和个人信息独立服务RelayDesk 不属于 Whats\""
+    ]
+   },
+   {
+    "check": "section-air",
+    "where": "main.access-shell.rd-access > section.access-hero > aside.trust-card > div.trust-card-head \"登录前请确认保护你的账号和个人信息\"",
+    "msg": "a bottom border across 100% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+    "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-air"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-hero > aside.trust-card > div.trust-card-head \"登录前请确认保护你的账号和个人信息\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\"",
+    "msg": "the screen at scroll 0px (stride 0) shows 88px of section 1 and the content of 3 sections, over 24px each beside section 2: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+    "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\""
+    ]
+   },
+   {
+    "check": "one-section",
+    "where": "main.access-shell.rd-access > footer.access-footer \"商标说明：WhatsApp 是 WhatsApp LLC 的商标；Meta 是 \"",
+    "msg": "a <footer> sits directly in <main>: every part of <main> is a <section> (SR-4)",
+    "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "one-section"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > footer.access-footer \"商标说明：WhatsApp 是 WhatsApp LLC 的商标；Meta 是 \""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\"",
+    "msg": "the content of section 2 runs 340px from the left and 340px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main.access-shell.rd-access > section.access-purpose \"服务用途集中处理经授权接入的客户消息连接方式通过受管的 RelayDesk Ag\"",
+    "msg": "the content of section 3 runs 340px from the left and 340px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-purpose \"服务用途集中处理经授权接入的客户消息连接方式通过受管的 RelayDesk Ag\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\"",
+    "msg": "the content of section 1 runs 160px from the left and 160px from the right (read from its outermost blocks: no .wrap): the page's container starts at 340px; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+    "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\""
+    ]
+   },
+   {
+    "check": "container-edges",
+    "where": "aside.trust-card > div.trust-card-head > span > b \"登录前请确认\"",
+    "msg": "2 text blocks start on a left line at x 375, 35px from the container's left: text starts on the container's left, or on one split line (x 667, 732, 797) (also \"保护你的账号和个人信息\") (SR-6)",
+    "fix": "start the text on the container's left, or on the one split line every split shares",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "container-edges"
+    ],
+    "wheres": [
+     "aside.trust-card > div.trust-card-head > span > b \"登录前请确认\""
+    ]
+   },
+   {
+    "check": "text-only",
+    "where": "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\"",
+    "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-only"
+    ],
+    "wheres": [
+     "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\""
+    ]
+   },
+   {
+    "check": "container",
+    "where": "page",
+    "msg": "no .wrap",
+    "fix": "put the content in one .wrap",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "container"
+    ],
+    "wheres": [
+     "page"
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "assets",
+    "where": "(the page)",
+    "msg": "the font file:///C:/Users/samla/Documents/whatsapp-relay/.vinext/fonts/geist-8ac0455e797f/geist-ff2310f5.woff2 did not load (failed)",
+    "fix": "fix the path, or remove the reference",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headline",
+    "where": "h1#access-title \"RelayDesk\"",
+    "msg": "the h1 has 1 word (2 to 8 read at a glance)",
+    "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-actions",
+    "where": "(the page)",
+    "msg": "the main action \"使用 RelayDesk 账号登录\" does not read word for word the same in the closing section",
+    "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "font-load",
+    "where": "h1#access-title \"Geist\"",
+    "msg": "\"Geist\" is asked for by the h1 and the body text but never loaded (its font file did not load): it shows in its fallback",
+    "fix": "load every family the type asks for: name it in the font link as start.mjs prints it, spelt as Google Fonts spells it, or ask for a family the page loads",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "main.access-shell.rd-access > header.access-header > a.access-brand \"RelayDesk 主页\"",
+    "msg": "the first Tab stop is \"RelayDesk 主页\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "share-meta",
+    "where": "head",
+    "msg": "the head lacks theme-color: a shared link shows no picture or title of its own",
+    "fix": "copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "main.access-shell.rd-access > section.access-purpose \"服务用途集中处理经授权接入的客户消息连接方式通过受管的 RelayDesk Ag\"",
+    "msg": "the content fills 48.8% of the section's height (42 of 85px): 55% or more (40% WARN) (SR-3)",
+    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tap-size",
+    "where": "main.access-shell.rd-access > header.access-header > a.access-brand \"RelayDesk\"",
+    "msg": "a 130x36px tap target: under the 44px a phone needs",
+    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 60,
+   "layout": 17
+  }
+ },
+ "open": [
+  {
+   "check": "hero-fill",
+   "where": "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\"",
+   "msg": "the next section shows on the first screen: it starts at 828px on a 900px screen (the hero ends at 807px)",
+   "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-fill"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\""
+   ]
+  },
+  {
+   "check": "no-visual",
+   "where": "main.access-shell.rd-access > section.access-hero \"RelayDesk\"",
+   "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+   "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "no-visual"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-hero \"RelayDesk\""
+   ]
+  },
+  {
+   "check": "cta",
+   "where": "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\"",
+   "msg": "the last section before the footer ends with no button",
+   "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "cta"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\""
+   ]
+  },
+  {
+   "check": "copy-headline",
+   "where": "h1#access-title \"RelayDesk\"",
+   "msg": "\"RelayDesk\" does not name what is sold (geekmt, from the page title)",
+   "fix": "put the category noun in the h1 (and who it is for, or where), in 2 to 8 words",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-headline"
+   ],
+   "wheres": [
+    "h1#access-title \"RelayDesk\""
+   ]
+  },
+  {
+   "check": "copy-fact",
+   "where": "h1#access-title \"RelayDesk\"",
+   "msg": "the first screen holds no number, price, date, place, platform or genre",
+   "fix": "put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "copy-fact"
+   ],
+   "wheres": [
+    "h1#access-title \"RelayDesk\""
+   ]
+  },
+  {
+   "check": "moment-none",
+   "where": "(the page)",
+   "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+   "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "moment-none"
+   ],
+   "wheres": [
+    "(the page)"
+   ]
+  },
+  {
+   "check": "hero-screen",
+   "where": "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\"",
+   "msg": "the hero ends at 88px on a 900px screen, 812px above the fold: it ends at the fold, 1px either way (SR-1)",
+   "fix": "make the hero exactly one screen (height: 100svh, its content fitted inside), never taller or shorter",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-screen"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\""
+   ]
+  },
+  {
+   "check": "hero-screen",
+   "where": "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\"",
+   "msg": "812px of the next section shows on the first screen (from 88px on a 900px screen): nothing below the hero shows at load (SR-1)",
+   "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "hero-screen"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "main.access-shell.rd-access > section.access-purpose \"服务用途集中处理经授权接入的客户消息连接方式通过受管的 RelayDesk Ag\"",
+   "msg": "the section is 85px tall (0.1 screens), 815px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-purpose \"服务用途集中处理经授权接入的客户消息连接方式通过受管的 RelayDesk Ag\""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "main.access-shell.rd-access > footer.access-footer \"商标说明：WhatsApp 是 WhatsApp LLC 的商标；Meta 是 \"",
+   "msg": "the section is 92px tall (0.1 screens), 808px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > footer.access-footer \"商标说明：WhatsApp 是 WhatsApp LLC 的商标；Meta 是 \""
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\"",
+   "msg": "the section is 719px tall (0.8 screens), 181px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
+   "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\""
+   ]
+  },
+  {
+   "check": "section-air",
+   "where": "main.access-shell.rd-access > section.access-hero / main.access-shell.rd-access > section.access-purpose",
+   "msg": "55px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+   "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-air"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-hero / main.access-shell.rd-access > section.access-purpose"
+   ]
+  },
+  {
+   "check": "section-air",
+   "where": "main.access-shell.rd-access > section.access-hero > aside.trust-card \"登录前请确认保护你的账号和个人信息独立服务RelayDesk 不属于 Whats\"",
+   "msg": "a top border across 100% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+   "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-air"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-hero > aside.trust-card \"登录前请确认保护你的账号和个人信息独立服务RelayDesk 不属于 Whats\""
+   ]
+  },
+  {
+   "check": "section-air",
+   "where": "main.access-shell.rd-access > section.access-hero > aside.trust-card > div.trust-card-head \"登录前请确认保护你的账号和个人信息\"",
+   "msg": "a bottom border across 100% of the container, between the section's content: sections and their parts are told apart by air and ground, not lines (SR-3)",
+   "fix": "take the rule out: sections and their parts are parted by their ground and the air between them",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-air"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-hero > aside.trust-card > div.trust-card-head \"登录前请确认保护你的账号和个人信息\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\"",
+   "msg": "the screen at scroll 0px (stride 0) shows 88px of section 1 and the content of 3 sections, over 24px each beside section 2: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+   "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\""
+   ]
+  },
+  {
+   "check": "one-section",
+   "where": "main.access-shell.rd-access > footer.access-footer \"商标说明：WhatsApp 是 WhatsApp LLC 的商标；Meta 是 \"",
+   "msg": "a <footer> sits directly in <main>: every part of <main> is a <section> (SR-4)",
+   "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "one-section"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > footer.access-footer \"商标说明：WhatsApp 是 WhatsApp LLC 的商标；Meta 是 \""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\"",
+   "msg": "the content of section 2 runs 340px from the left and 340px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-hero \"GeekMT 私有消息工作台RelayDesk使用团队账号登录，处理经授权接入的\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main.access-shell.rd-access > section.access-purpose \"服务用途集中处理经授权接入的客户消息连接方式通过受管的 RelayDesk Ag\"",
+   "msg": "the content of section 3 runs 340px from the left and 340px from the right (read from its outermost blocks: no .wrap): the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-purpose \"服务用途集中处理经授权接入的客户消息连接方式通过受管的 RelayDesk Ag\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\"",
+   "msg": "the content of section 1 runs 160px from the left and 160px from the right (read from its outermost blocks: no .wrap): the page's container starts at 340px; the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
+   "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > header.access-header \"RelayDesk由 GeekMT 运营\""
+   ]
+  },
+  {
+   "check": "container-edges",
+   "where": "aside.trust-card > div.trust-card-head > span > b \"登录前请确认\"",
+   "msg": "2 text blocks start on a left line at x 375, 35px from the container's left: text starts on the container's left, or on one split line (x 667, 732, 797) (also \"保护你的账号和个人信息\") (SR-6)",
+   "fix": "start the text on the container's left, or on the one split line every split shares",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "container-edges"
+   ],
+   "wheres": [
+    "aside.trust-card > div.trust-card-head > span > b \"登录前请确认\""
+   ]
+  },
+  {
+   "check": "text-only",
+   "where": "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\"",
+   "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+   "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-only"
+   ],
+   "wheres": [
+    "main.access-shell.rd-access > section.access-purpose \"服务用途 集中处理经授权接入的客户消息 连接方式 通过受管的 RelayDesk\""
+   ]
+  },
+  {
+   "check": "container",
+   "where": "page",
+   "msg": "no .wrap",
+   "fix": "put the content in one .wrap",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "container"
+   ],
+   "wheres": [
+    "page"
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 8,
+ "at": "2026-12-23T04:15:37.806Z"
+}

@@ -1,4 +1,4 @@
-/* 新组件仅使用 rd- 命名空间，不覆盖存量业务选择器。 */
+/* 基础组件与已评估的工作台迁移均限定在 rd- 命名空间内。 */
 :root {
   --rd-text: #20302b;
   --rd-muted: #586861;
@@ -102,4 +102,167 @@
   .rd-overlay-body { padding: 16px 12px; }
   .rd-overlay-footer { padding: 12px; }
   .rd-button--compact { min-height: 40px; }
+}
+
+/* 分组导航：桌面显示目录，窄屏使用原生选择器。 */
+.rd-section-nav { min-width: 0; color: var(--rd-text); }
+.rd-section-nav-select { display: none; }
+.rd-section-nav-groups { display: grid; gap: 24px; }
+.rd-section-nav-group { display: grid; gap: 4px; }
+.rd-section-nav-group > span { padding: 0 12px 6px; font-size: 12px; font-weight: 600; color: var(--rd-muted); }
+.rd-section-nav-group > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 9px 12px; border: 0; border-radius: var(--rd-radius); background: transparent; color: var(--rd-muted); font-size: 14px; line-height: 22px; text-align: left; cursor: pointer; transition: background .15s, color .15s; }
+.rd-section-nav-group > button > svg { flex-shrink: 0; }
+.rd-section-nav-group > button > span { min-width: 0; overflow-wrap: anywhere; }
+.rd-section-nav-group > button:hover { background: #e9edeb; color: var(--rd-text); }
+.rd-section-nav-group > button[aria-current] { color: var(--rd-primary); background: #e3f1e9; font-weight: 650; }
+.rd-section-nav-group > button:focus-visible, .rd-section-nav-select select:focus-visible { outline: 2px solid var(--rd-info); outline-offset: 2px; }
+.rd-settings-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 32px; align-items: start; }
+.rd-settings-layout > .rd-section-nav { position: sticky; top: 0; padding-right: 18px; border-right: 1px solid var(--rd-border); }
+.rd-settings-content { min-width: 0; }
+.rd-settings-content > :first-child { margin-top: 0; }
+
+/* 工作台迁移边界，保留业务类名、预览画布和消息虚拟列表的尺寸约定。 */
+.rd-workspace {
+  --ink: var(--rd-text); --muted: var(--rd-muted); --line: #dfe5e2; --soft: var(--rd-subtle);
+  --green: var(--rd-primary); --green-dark: var(--rd-primary-hover); --mint: #e8f3ed; --rail: #202925;
+  color: var(--rd-text); background: var(--rd-subtle); letter-spacing: 0; font-size: 14px;
+}
+.rd-workspace .rail { background: var(--rail); gap: 22px; padding-top: 18px; }
+.rd-workspace .brand-mark { border-radius: 8px; background: transparent; box-shadow: none; }
+.rd-workspace .rail-button { width: 40px; height: 40px; min-height: 40px; border-radius: 6px; color: #b9c5bf; transition: background .15s, color .15s; }
+.rd-workspace .rail-button:hover { color: #fff; background: #ffffff14; }
+.rd-workspace .rail-button.active { color: #fff; background: #087546; box-shadow: inset 3px 0 #8ce0b6; }
+.rd-workspace :is(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--rd-info); outline-offset: 2px; }
+.rd-workspace :is(.management-panel, .task-center, .status-center) { background: #f6f7f6; padding: 30px 32px; }
+.rd-workspace :is(.management-head, .task-center-head, .status-center-head) { align-items: flex-start; gap: 20px; margin-bottom: 28px; }
+.rd-workspace :is(.management-head, .task-center-head, .status-center-head) > div:first-child { min-width: 0; }
+.rd-workspace :is(.management-head, .task-center-head, .status-center-head) h1 { margin: 5px 0 8px; font-size: 26px; line-height: 1.35; font-weight: 650; letter-spacing: 0; }
+.rd-workspace :is(.management-head, .task-center-head, .status-center-head) p { max-width: 760px; margin: 0; color: var(--rd-muted); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.rd-workspace .eyebrow { color: var(--rd-muted); font-size: 12px; line-height: 1.5; letter-spacing: 0; font-weight: 500; }
+.rd-workspace :is(.primary-action, .secondary-action) { min-height: 40px; padding: 9px 14px; border-radius: var(--rd-radius); font-size: 14px; line-height: 20px; box-shadow: none; gap: 8px; }
+.rd-workspace .primary-action { border: 1px solid var(--rd-primary); background: var(--rd-primary); color: #fff; }
+.rd-workspace .primary-action:hover:not(:disabled) { background: var(--rd-primary-hover); }
+.rd-workspace .secondary-action { border: 1px solid var(--rd-border); background: #fff; color: var(--rd-text); }
+.rd-workspace .secondary-action:hover:not(:disabled) { background: #edf2ef; }
+.rd-workspace :is(.management-summary, .task-summary, .status-summary) { gap: 16px; margin-bottom: 24px; }
+.rd-workspace :is(.management-summary > div, .task-summary-card, .status-summary > div) { background: #fff; border: 1px solid var(--rd-border); border-radius: 6px; padding: 18px 20px; box-shadow: none; }
+.rd-workspace :is(.management-summary, .task-summary, .status-summary) small { color: var(--rd-muted); font-size: 13px; }
+.rd-workspace :is(.contact-filters, .order-management-filters, .task-toolbar, .status-toolbar) { gap: 12px; margin-bottom: 20px; }
+.rd-workspace :is(.contact-filters, .order-management-filters, .task-toolbar, .status-toolbar) :is(input, select) { min-height: 40px; border-radius: 6px; font-size: 14px; color: var(--rd-text); }
+.rd-workspace :is(.contact-table-wrap, .order-table-wrap) { border: 1px solid var(--rd-border); border-radius: 6px; box-shadow: none; background: #fff; }
+.rd-workspace :is(.contact-table, .order-table) { font-size: 14px; }
+.rd-workspace :is(.contact-table, .order-table) th { height: 44px; background: #f0f3f1; color: var(--rd-muted); font-size: 12px; font-weight: 600; }
+.rd-workspace :is(.contact-table, .order-table) td { padding-top: 14px; padding-bottom: 14px; border-bottom-color: #e6ebe8; }
+.rd-workspace :is(.contact-table, .order-table) tbody tr:hover { background: #f5f9f7; }
+.rd-workspace :is(.agent-card, .product-card, .contact-directory-card) { border-color: var(--rd-border); border-radius: 8px; box-shadow: none; }
+.rd-workspace :is(.agent-grid, .product-grid, .contact-card-grid) { gap: 18px; }
+.rd-workspace :is(.product-card, .agent-card) > header { background: transparent; }
+.rd-workspace .product-workspace-tabs { min-height: 58px; gap: 8px; padding: 8px 24px; background: #fff; border-bottom: 1px solid var(--rd-border); }
+.rd-workspace .product-workspace-tabs > button { min-height: 40px; font-size: 14px; border-radius: 6px; }
+.rd-workspace .product-pagination { gap: 10px; margin-top: 24px; }
+.rd-workspace .product-pagination :is(button, input, select) { min-height: 36px; border-radius: 6px; font-size: 13px; }
+.rd-workspace :is(.product-pagination-summary, .product-page-size, .product-page-jump label) { font-size: 13px; }
+.rd-workspace .settings-panel .management-head { padding-bottom: 24px; border-bottom: 1px solid var(--rd-border); }
+.rd-workspace .rd-settings-content .provider-form { border-radius: 0; border-width: 0 0 1px; border-color: var(--rd-border); padding: 0 0 28px; background: transparent; box-shadow: none; }
+.rd-workspace .rd-settings-content :is(.provider-form, .agent-card) h2 { font-size: 18px; line-height: 1.5; letter-spacing: 0; }
+.rd-workspace .rd-settings-content .provider-form > header { gap: 16px; margin-bottom: 20px; }
+.rd-workspace .rd-settings-content .provider-form > label { font-size: 14px; color: var(--rd-text); }
+.rd-workspace .rd-settings-content .provider-form :is(input:not([type=checkbox]):not([type=radio]):not([type=color]), select, textarea) { min-height: 40px; font-size: 14px; border-radius: 6px; border-color: var(--rd-border); background: #fff; color: var(--rd-text); }
+.rd-workspace .rd-settings-content .provider-form :is(p, small) { font-size: 13px; line-height: 1.65; color: var(--rd-muted); overflow-wrap: anywhere; }
+.rd-workspace .rd-settings-content :is(.agent-settings-grid, .provider-settings-layout) { gap: 28px; }
+.rd-workspace .rd-settings-content .agent-settings-grid.cloud-api-settings { grid-template-columns: minmax(0, 1fr); }
+.rd-workspace .help-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+.rd-workspace .help-grid > :is(button, div) { display: flex; align-items: flex-start; gap: 16px; padding: 26px 0; border: 0; border-bottom: 1px solid var(--rd-border); border-radius: 0; background: transparent; text-align: left; box-shadow: none; }
+.rd-workspace .help-grid > button:hover { background: #edf2ef; }
+.rd-workspace .help-grid b { display: block; margin-bottom: 8px; font-size: 16px; }
+.rd-workspace .help-grid small { font-size: 14px; color: var(--rd-muted); line-height: 1.6; }
+.rd-workspace .filters { background: #f4f6f5; border-right-color: var(--rd-border); }
+.rd-workspace .workspace-title { font-size: 16px; letter-spacing: 0; }
+.rd-workspace .filter-row { min-height: 38px; border-radius: 6px; }
+.rd-workspace .conversation-panel { background: #fff; }
+.rd-workspace :is(.conversation-head, .chat-head) { border-bottom-color: var(--rd-border); background: #fff; }
+.rd-workspace .search-box { background: #f4f6f5; border-color: #dfe5e2; border-radius: 6px; }
+.rd-workspace .chat-panel { background: #f5f7f6; }
+.rd-workspace .messages { background-color: #f5f7f6; }
+.rd-workspace .composer { background: #fff; border-top: 1px solid var(--rd-border); }
+.rd-workspace .details-panel { background: #fff; border-left-color: var(--rd-border); }
+
+/* 公开入口与政策正文独立滚动，沿用真实品牌资源。 */
+.rd-access, .rd-policy { height: 100dvh; overflow: auto; background: #f6f7f6; color: var(--rd-text); letter-spacing: 0; }
+.rd-access { padding: 0 48px; }
+.rd-access .access-header { max-width: 1120px; margin: 0 auto; min-height: 88px; border-bottom: 1px solid var(--rd-border); }
+.rd-access .access-brand { font-size: 20px; letter-spacing: 0; }
+.rd-access .operator-badge { background: transparent; border: 0; color: var(--rd-muted); font-size: 13px; }
+.rd-access .access-hero { display: block; max-width: 760px; min-height: 0; margin: 0 auto; padding: 64px 0 32px; }
+.rd-access .access-copy { max-width: 640px; }
+.rd-access .access-eyebrow { color: var(--rd-muted); font-size: 13px; letter-spacing: 0; }
+.rd-access .access-copy h1 { margin: 16px 0 20px; font-size: 48px; line-height: 1.15; letter-spacing: 0; font-weight: 650; }
+.rd-access .access-copy p { font-size: 16px; line-height: 1.8; color: var(--rd-muted); }
+.rd-access .access-login { min-height: 46px; margin: 24px 0 16px; border-radius: 6px; background: var(--rd-primary); font-size: 15px; box-shadow: none; }
+.rd-access .access-login:hover:not(:disabled) { background: var(--rd-primary-hover); }
+.rd-access .access-copy > small { max-width: 580px; font-size: 13px; line-height: 1.8; color: var(--rd-muted); }
+.rd-access .trust-card { margin-top: 40px; padding: 24px 0 0; background: transparent; border: 0; border-top: 1px solid var(--rd-border); border-radius: 0; box-shadow: none; }
+.rd-access .trust-card-head { margin-bottom: 20px; }
+.rd-access .trust-card-head b { font-size: 16px; }
+.rd-access .trust-card-head small { font-size: 13px; color: var(--rd-muted); }
+.rd-access .trust-card ul { display: grid; gap: 16px; }
+.rd-access .trust-card li { padding: 0; background: transparent; border: 0; }
+.rd-access .trust-card li b { font-size: 14px; }
+.rd-access .trust-card li span { font-size: 13px; line-height: 1.8; color: var(--rd-muted); }
+.rd-access .access-purpose { max-width: 760px; margin: 0 auto 32px; border-radius: 0; border: 0; border-top: 1px solid var(--rd-border); background: transparent; box-shadow: none; }
+.rd-access .access-purpose > div { padding: 20px 12px 20px 0; }
+.rd-access .access-purpose b { font-size: 13px; }
+.rd-access .access-purpose small { font-size: 12px; line-height: 1.7; color: var(--rd-muted); }
+.rd-access .access-footer { max-width: 1120px; margin: 0 auto; padding: 24px 0; border-top: 1px solid var(--rd-border); }
+.rd-access .access-footer p { font-size: 12px; line-height: 1.8; color: var(--rd-muted); }
+.rd-access .access-footer a { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; color: var(--rd-primary); }
+.rd-access :is(button, a):focus-visible, .rd-policy a:focus-visible { outline: 2px solid var(--rd-info); outline-offset: 3px; }
+.rd-policy .policy-header { position: static; max-width: 1120px; margin: 0 auto; padding: 20px 32px; background: transparent; border-bottom: 1px solid var(--rd-border); backdrop-filter: none; }
+.rd-policy .policy-header nav { flex-wrap: wrap; gap: 8px 20px; }
+.rd-policy .policy-header nav a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; }
+.rd-policy .policy-header nav a[aria-current] { color: var(--rd-primary); text-decoration: underline; text-underline-offset: 7px; }
+.rd-policy .policy-main { width: min(820px, 100%); padding: 40px 32px 64px; margin: 0 auto; }
+.rd-policy .policy-back { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; }
+.rd-policy .policy-hero { padding: 28px 0 32px; }
+.rd-policy .policy-hero h1 { font-size: 36px; line-height: 1.3; letter-spacing: 0; }
+.rd-policy .policy-hero > span { font-size: 13px; letter-spacing: 0; }
+.rd-policy .policy-hero p { font-size: 16px; line-height: 1.8; color: var(--rd-muted); }
+.rd-policy .policy-hero small { font-size: 12px; color: var(--rd-muted); }
+.rd-policy .policy-article { padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.rd-policy .policy-section { padding: 28px 0; border-top: 1px solid var(--rd-border); }
+.rd-policy .policy-section h2 { font-size: 20px; line-height: 1.5; letter-spacing: 0; }
+.rd-policy .policy-section h2 small { display: block; margin: 4px 0 16px; font-size: 12px; letter-spacing: 0; color: var(--rd-muted); }
+.rd-policy .policy-section :is(p, li) { font-size: 15px; line-height: 1.9; overflow-wrap: anywhere; }
+.rd-policy .policy-footer { max-width: 1120px; margin: 0 auto; padding: 24px 32px; border-top: 1px solid var(--rd-border); }
+.rd-policy .policy-footer p { font-size: 12px; line-height: 1.8; }
+
+@media (max-width: 1100px) {
+  .rd-workspace :is(.management-panel, .task-center, .status-center) { padding: 24px; }
+  .rd-settings-layout { grid-template-columns: 170px minmax(0, 1fr); gap: 24px; }
+}
+@media (max-width: 760px) {
+  .rd-settings-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .rd-settings-layout > .rd-section-nav { position: static; border: 0; padding: 0; }
+  .rd-section-nav-groups { display: none; }
+  .rd-section-nav-select { display: grid; gap: 8px; font-size: 13px; font-weight: 600; }
+  .rd-section-nav-select select { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid var(--rd-border); border-radius: 6px; background: #fff; color: var(--rd-text); font: inherit; font-size: 16px; }
+  .rd-workspace :is(.management-panel, .task-center, .status-center) { padding: 22px 16px; }
+  .rd-workspace :is(.management-head, .task-center-head, .status-center-head) { flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+  .rd-workspace :is(.management-head, .task-center-head, .status-center-head) h1 { font-size: 22px; }
+  .rd-workspace :is(.management-summary, .task-summary, .status-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .rd-workspace :is(.management-summary > div, .task-summary-card, .status-summary > div) { padding: 14px 12px; }
+  .rd-workspace .help-grid { grid-template-columns: minmax(0, 1fr); }
+  .rd-workspace .rd-settings-content :is(.provider-form-grid, .agent-settings-grid, .provider-settings-layout) { grid-template-columns: minmax(0, 1fr); }
+  .rd-workspace .product-workspace-tabs { padding: 8px 16px; flex-wrap: wrap; }
+  .rd-access { padding: 0 20px; }
+  .rd-access .access-header { min-height: 76px; gap: 12px; }
+  .rd-access .operator-badge { font-size: 12px; }
+  .rd-access .access-hero { padding: 40px 0 24px; }
+  .rd-access .access-copy h1 { font-size: 38px; }
+  .rd-access .access-login { width: 100%; }
+  .rd-access .access-purpose { grid-template-columns: minmax(0, 1fr); }
+  .rd-policy .policy-header { align-items: flex-start; gap: 16px; padding: 20px; flex-direction: column; }
+  .rd-policy .policy-main { padding: 24px 20px 40px; }
+  .rd-policy .policy-hero h1 { font-size: 28px; }
+  .rd-policy .policy-footer { padding: 24px 20px; }
 }
