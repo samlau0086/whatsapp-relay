@@ -1,0 +1,25 @@
+.rd-playground { min-width:0; border-top:1px solid var(--rd-border); margin-top:var(--rd-space-6); padding-top:var(--rd-space-4); color:var(--rd-text); font-size:14px; line-height:1.6; letter-spacing:0; }
+.rd-playground-heading,.rd-playground-toolbar,.rd-playground-votes { display:flex; align-items:center; flex-wrap:wrap; gap:var(--rd-space-2); }
+.rd-playground-heading { justify-content:space-between; }
+.rd-playground-heading h3 { display:flex; align-items:center; gap:8px; margin:0; font-size:16px; }
+.rd-playground-heading>span { color:var(--rd-primary); font-size:13px; }
+.rd-playground-rules { margin:16px 0; padding:12px 0; border-block:1px solid var(--rd-border); }
+.rd-playground summary { cursor:pointer; overflow-wrap:anywhere; }
+.rd-playground :is(textarea,select) { width:100%; min-width:0; max-width:100%; padding:8px; border:1px solid var(--rd-border); border-radius:var(--rd-radius); background:var(--rd-surface); color:var(--rd-text); font-size:14px; }
+.rd-playground textarea { resize:vertical; }
+.rd-playground .rd-field { flex:1 1 180px; min-width:0; margin:8px 0; }
+.rd-playground-toolbar { margin:8px 0; }
+.rd-playground-messages { height:420px; max-height:60dvh; min-height:180px; overflow:auto; overscroll-behavior:contain; border-block:1px solid var(--rd-border); padding:16px 0; }
+.rd-playground-turn { display:grid; gap:12px; margin-bottom:24px; min-width:0; }
+.rd-playground-user { background:var(--rd-subtle); border-radius:6px; padding:12px; margin-left:24px; }
+.rd-playground-agent { padding:0 12px; }
+.rd-playground :is(p,small) { white-space:pre-wrap; overflow-wrap:anywhere; }
+.rd-playground p { margin:4px 0 8px; }
+.rd-playground .rd-playground-note,.rd-playground-agent details,.rd-playground-empty { color:var(--rd-muted); font-size:13px; }
+.rd-playground-votes [aria-pressed="true"] { color:var(--rd-primary); border-color:var(--rd-primary); background:var(--rd-subtle); }
+.rd-playground-composer { display:flex; align-items:flex-end; gap:12px; margin-top:12px; }
+.rd-playground-composer>.rd-button { margin-bottom:8px; }
+.rd-playground [role="alert"] { color:var(--rd-danger); overflow-wrap:anywhere; }
+.rd-playground .rd-overlay-footer .rd-button { height:auto; min-height:var(--rd-control); padding:8px 14px; font-size:14px; border-radius:var(--rd-radius); }
+.rd-playground .rd-overlay-footer .rd-button--primary { color:var(--rd-surface); background:var(--rd-primary); border-color:var(--rd-primary); }
+@media(max-width:600px) { .rd-playground-composer { flex-wrap:wrap; } .rd-playground-composer>.rd-button { width:100%; } .rd-playground-user { margin-left:12px; } }

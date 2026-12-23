@@ -24,6 +24,7 @@ import { DEFAULT_CI_ORDER_TEMPLATE, DEFAULT_IMAGE_ORDER_TEMPLATE, DEFAULT_INQ_OR
 import { allocateOrderNumber, isValidTimeZone, orderNumberPreview, validateOrderNumberTemplate } from "./order-number.js";
 import { resolveContactTimeZone } from "./contact-timezone.js";
 import { generateSalesReplySuggestion, pauseAgentForHuman } from "./agent-engine.js";
+import { registerAgentPlaygroundRoutes } from "./agent-playground.js";
 import { migrateAgentSchema } from "./migrate-agent.js";
 import { DEFAULT_PAYPAL_PAYMENT_TERM, isPayPalInvoiceAlreadyClosedError, isPayPalInvoicePaidError, PayPalApiError, PayPalClient, clearPayPalTokenCache, type PayPalEnvironment, type PayPalPaymentTerm } from "./paypal.js";
 import { DEFAULT_PAYPAL_ITEM_NAME_TEMPLATE, DEFAULT_PAYPAL_NOTE_TEMPLATE, DEFAULT_PAYPAL_REFERENCE_TEMPLATE, renderPayPalTemplate, validatePayPalTemplate, type PayPalTemplateContext } from "./paypal-template.js";
@@ -116,6 +117,7 @@ await registerPaymentMethodRoutes(app);
 await registerShippingRoutes(app);
 registerMailboxRoutes(app);
 registerConversationModeRoutes(app);
+registerAgentPlaygroundRoutes(app);
 app.setErrorHandler((error,request,reply)=>{
   if(isTemplateRequiredError(error))return reply.code(409).send({error:"template_required",message:error.message,serviceWindowExpiresAt:error.serviceWindowExpiresAt});
   if(isMessengerReplyWindowClosedError(error))return reply.code(409).send({error:error.code,message:error.message,replyWindowExpiresAt:error.replyWindowExpiresAt});

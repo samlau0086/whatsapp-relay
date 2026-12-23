@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import "flag-icons/css/flag-icons.min.css";
 import "./globals.css";
 import "./ui/ui.css";
+import "./agent-playground.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

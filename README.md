@@ -1,5 +1,21 @@
 # RelayDesk
 
+## 账号自动化 Playground 与 Harness
+
+管理员或有对应渠道读取权限的主管可在“系统设置 → AI Agent → 账号自动化”下使用 Playground。模拟会话固定使用完全自动回复模式，复用已保存的账号人设、回复语言、知识库与产品检索；即使账号自动化关闭或默认人工接管，也可测试。上方账号配置修改后须先点击“保存账号规则”。模拟只读取手动输入的历史，不读取客户资料、真实订单或客户聊天，不进入真实发送队列。
+
+每条 Agent 回复下提供赞／踩图标。点击踩后弹出原因表单，原因可留空并提交；支持重新评分或修改原因，刷新后恢复当前用户最近模拟会话及其反馈。反馈保存为评测样本，不自动训练模型或生成规则。每轮保存实际人设、语言、规则版本、模型和检索上下文快照，可展开查看当轮规则。
+
+“Harness 规则”可查看、编辑、保存账号附加规则，同时提供内置回复约束的只读摘要。保存后从下一轮模拟和正式自动回复／跟进生效；不改变已有会话的接管权限或谨慎模式发送门槛。规则修改有版本冲突检查与审计；冲突后保留草稿，可“载入最新版本”并人工合并。未保存规则时暂不能继续模拟发送，切换账号会提示放弃修改。
+
+API 位于 `/api/v1/accounts/:id/agent-playground`，包含 `/rules`、`/sessions`、`/sessions/:sessionId`、`/sessions/:sessionId/turns` 与逐轮 `/feedback`。模拟会话按账号及创建用户隔离，最近 50 个会话可选，每轮使用最近 20 轮作为上下文。生成失败保留输入，重试复用请求 ID；同一会话不并行生成。Provider 调用会产生正常模型费用。详细数据边界与验收见 [Playground 说明](docs/agent-playground.md)。
+
+部署需同步更新工作台、API 和 Worker 并重启，启动迁移 `118_agent_playground.sql` 新建独立规则、模拟会话和反馈表，不改写真实消息。`/ui-lab` 提供仅在内存运行的 Playground 验收样例，不接入业务接口。
+
+验证：根目录运行 `npm run lint`、`npm test`、`npm run test:ui` 和 `node scripts/test-agent-playground-browser.mjs`；`services/api` 中运行 `npm test`、`npm run build`。浏览器回归使用模拟 API，不调用真实 Provider。
+
+真实数据库回归：在 `services/api` 中设置 `PLAYGROUND_PG_BIN` 为本机 PostgreSQL bin 目录，再运行 `node --import tsx --test test/agent-playground.postgres.test.ts`。测试只启动并清理独立临时数据库，验证迁移重复执行、账号／用户隔离、规则版本冲突、生成锁、反馈、重试和失败回滚，不连接业务数据库。
+
 ## LiveChat 结束后的会话删除
 
 管理员或主管可在 End Chat 后从“已关闭”中永久删除原会话。删除事务先解除消息及 transcript 邮件对结束记录的引用，再清理该原会话的结束记录与会话，避免结束记录外键导致 500。共享邮件正文及邮件气泡、联系人和访客资料、其他合并成员保持保留；待发送消息、待发送邮件及付款请求仍按原规则阻止删除，任何失败均回滚关联清理。

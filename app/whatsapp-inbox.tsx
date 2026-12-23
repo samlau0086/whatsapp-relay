@@ -57,6 +57,7 @@ import {LivechatEndDialog} from "./livechat-end-dialog";
 import {IconButton, SectionNav, type SectionNavItem} from "./ui";
 import {CircleStop} from "lucide-react";
 import {LivechatConversionsPanel} from "./livechat-conversions";
+import {AgentPlayground} from "./agent-playground";
 
 const API_URL = (process.env.NEXT_PUBLIC_RELAY_API_URL ?? "").replace(/\/$/, "");
 const REMEMBER_LOGIN_KEY="relayRememberLogin";
@@ -6295,6 +6296,7 @@ function ProactiveOutreachSettingsPanel({token,accounts,onToken,onToast}:{token:
 
 type DefaultConversationMode="cautious"|"full"|"human_paused";
 function AiAgentSettingsPanel({token,accounts,onToken,onToast}:{token:string;accounts:Account[];onToken:(token:string)=>void;onToast:(text:string)=>void}){
+  const [playgroundState,setPlaygroundState]=useState({busy:false,dirty:false});
   const [providers,setProviders]=useState<Array<{provider:string;enabled:boolean;key_configured:boolean;api_key:string;base_url:string;model:string;embedding_model:string}>>([]);
   const [providerId,setProviderId]=useState("openai"),[accountId,setAccountId]=useState(accounts[0]?.id??""),[kbs,setKbs]=useState<KnowledgeBaseItem[]>([]);
   const [settings,setSettings]=useState({enabled:false,defaultConversationMode:"human_paused" as DefaultConversationMode,persona:"You are a helpful, concise customer service agent.",replyLanguage:"auto",suggestionInstructions:"",timezone:"Asia/Shanghai",businessStart:"09:00",businessEnd:"18:00",confidenceThreshold:.8,followupEnabled:true,followupDelaysHours:[24,72],knowledgeBaseIds:[] as string[]}),[saving,setSaving]=useState(false);
@@ -6320,7 +6322,7 @@ function AiAgentSettingsPanel({token,accounts,onToken,onToast}:{token:string;acc
     </section>
     <section className="provider-form agent-card">
       <header><div><h2>账号自动化</h2><p>配置账号级 AI 能力和新会话默认接管方式；会话中仍可随时手动切换。</p></div></header>
-      <label>WhatsApp 账号<select value={accountId} onChange={event=>setAccountId(event.target.value)}>{accounts.map(account=><option value={account.id} key={account.id}>{account.name}</option>)}</select></label>
+      <label>WhatsApp 账号<select value={accountId} disabled={playgroundState.busy} onChange={event=>{const next=event.target.value;void(async()=>{if(playgroundState.dirty&&!await confirmAction("当前 Harness 规则尚未保存，切换账号会放弃这些修改。",{title:"放弃规则修改？",confirmLabel:"放弃并切换"}))return;setAccountId(next);})();}}>{accounts.map(account=><option value={account.id} key={account.id}>{account.name}</option>)}</select></label>
       <label className="provider-toggle"><input type="checkbox" checked={settings.enabled} onChange={event=>setSettings(value=>({...value,enabled:event.target.checked}))}/><span>启用该账号的 AI 接管能力</span></label>
       <fieldset className="default-takeover-mode">
         <legend>新会话默认接管模式</legend>
@@ -6337,6 +6339,7 @@ function AiAgentSettingsPanel({token,accounts,onToken,onToast}:{token:string;acc
       <label className="provider-toggle"><input type="checkbox" checked={settings.followupEnabled} onChange={event=>setSettings(value=>({...value,followupEnabled:event.target.checked}))}/><span>24 小时与 72 小时主动跟进</span></label>
       <fieldset className="kb-assignment"><legend>分配知识库</legend>{kbs.map(kb=><label key={kb.id}><input type="checkbox" checked={settings.knowledgeBaseIds.includes(kb.id)} onChange={event=>setSettings(value=>({...value,knowledgeBaseIds:event.target.checked?[...value.knowledgeBaseIds,kb.id]:value.knowledgeBaseIds.filter(id=>id!==kb.id)}))}/>{kb.name}</label>)}</fieldset>
       <button className="primary-action" disabled={saving||!accountId} onClick={()=>void saveAccount()}><Check size={14}/>保存账号规则</button>
+      {accountId&&<AgentPlayground key={accountId} accountId={accountId} token={token} onToken={onToken} onStateChange={setPlaygroundState}/>}
     </section>
   </div>;
 }

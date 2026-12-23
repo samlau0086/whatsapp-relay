@@ -3,6 +3,8 @@
 import { Check, CircleStop, Ellipsis, Mail, MessageCircle, PanelRight, Pencil, Save, Settings, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { LivechatSessionBoundary } from "../livechat-session-boundary";
+import { AgentPlayground } from "../agent-playground";
+import { createPlaygroundFixture } from "./playground-fixture";
 import { AsyncState, Button, Dialog, Drawer, FormField, IconButton, Popover, SectionNav, type AsyncStatus, type SectionNavItem } from "../ui";
 
 const LAB_NAV_ITEMS: SectionNavItem<"channels" | "automation" | "orders">[] = [
@@ -12,6 +14,7 @@ const LAB_NAV_ITEMS: SectionNavItem<"channels" | "automation" | "orders">[] = [
 ];
 
 export function UiLab() {
+  const [playgroundRequest] = useState(() => createPlaygroundFixture());
   const [editor, setEditor] = useState(false);
   const [endPreview, setEndPreview] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -112,6 +115,7 @@ export function UiLab() {
             <li key={item}><span className="rd-lab-record-index">0{index + 1}</span><span>{item}</span><span className="rd-lab-badge">已启用</span></li>)}</ul>
         </AsyncState></div>
       </section>
+      <AgentPlayground accountId="lab-account" token="" onToken={() => {}} request={playgroundRequest} />
     </div>
     <Dialog open={editor} title="编辑渠道" description="网站客服 / 亚洲团队" busy={busy} initialFocus={input} onRequestClose={closeEditor}
       footer={<>{error && error !== "请输入渠道名称" && <p className="rd-field-error rd-lab-save-error" role="alert">{error}</p>}<Button disabled={busy} onClick={closeEditor}>取消</Button><Button form="rd-lab-form" type="submit" icon={Save} variant="primary" loading={busy}>保存渠道</Button></>}>

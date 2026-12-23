@@ -524,8 +524,8 @@ async function claimJob(): Promise<Job | null> {
   });
 }
 
-async function activeProvider(): Promise<Provider> {
-  const result = await pool.query(
+async function activeProvider(database: Pick<PoolClient, "query"> = pool): Promise<Provider> {
+  const result = await database.query(
     "SELECT provider,base_url,model,embedding_model,api_key_encrypted FROM agent_provider_settings WHERE enabled=true LIMIT 1",
   );
   if (!result.rowCount || !result.rows[0].api_key_encrypted)
@@ -870,6 +870,7 @@ async function runConversationJob(job: Job): Promise<void> {
       }
     }
     const generated = await generateDecision(provider, {
+      accountId: cfg.account_id,
       kind: job.kind,
       mode: cfg.mode as ConversationAgentMode,
       persona: cfg.persona,
@@ -982,12 +983,13 @@ async function retrieveKnowledge(
   provider: Provider,
   accountId: string,
   query: string,
+  database: Pick<PoolClient, "query"> = pool,
 ): Promise<
   Array<{ id: string; content: string; source: string; score: number }>
 > {
   if (!query.trim()) return [];
   const vector = (await embed(provider, [query.slice(0, 8000)]))[0];
-  const result = await pool.query(
+  const result = await database.query(
     `SELECT chunk.id,chunk.content,COALESCE(doc.file_name,faq.question,'Knowledge') source,(0.75*(1-(chunk.embedding<=>$2::vector))+0.25*ts_rank_cd(to_tsvector('simple',chunk.content),plainto_tsquery('simple',$3))) score FROM knowledge_chunks chunk JOIN account_knowledge_bases assigned ON assigned.knowledge_base_id=chunk.knowledge_base_id LEFT JOIN knowledge_documents doc ON doc.id=chunk.document_id LEFT JOIN knowledge_faqs faq ON faq.id=chunk.faq_id WHERE assigned.account_id=$1 AND chunk.embedding IS NOT NULL ORDER BY score DESC LIMIT 8`,
     [accountId, JSON.stringify(vector), query],
   );
@@ -1018,11 +1020,11 @@ export function extractProductSkuCandidates(query: string): string[] {
   )];
 }
 
-async function retrieveProducts(query: string): Promise<ProductCatalogItem[]> {
+async function retrieveProducts(query: string, database: Pick<PoolClient, "query"> = pool): Promise<ProductCatalogItem[]> {
   const normalizedQuery = query.trim().toLowerCase();
   if (!normalizedQuery) return [];
   const skuCandidates = extractProductSkuCandidates(normalizedQuery);
-  const result = await pool.query(
+  const result = await database.query(
     `SELECT p.id,p.sku,p.name,p.description,p.currency,p.default_unit_amount,
       COALESCE((SELECT json_agg(json_build_object('minQuantity',tier.min_quantity,'unitAmount',tier.unit_amount) ORDER BY tier.min_quantity) FROM product_price_tiers tier WHERE tier.product_id=p.id),'[]'::json) price_tiers,
       COALESCE((SELECT json_agg(json_build_object('sku',variant.sku,'attributes',variant.attributes,'defaultUnitAmount',variant.default_unit_amount,'priceTiers',COALESCE((SELECT json_agg(json_build_object('minQuantity',tier.min_quantity,'unitAmount',tier.unit_amount) ORDER BY tier.min_quantity) FROM product_variant_price_tiers tier WHERE tier.variant_id=variant.id),'[]'::json)) ORDER BY variant.sku) FROM product_variants variant WHERE variant.product_id=p.id),'[]'::json) variants
@@ -1287,6 +1289,8 @@ async function translateReviewAnalysisToChinese(
 async function generateDecision(
   provider: Provider,
   input: {
+    accountId?: string;
+    harnessRules?: string;
     kind: string;
     mode: ConversationAgentMode;
     persona: string;
@@ -1314,6 +1318,9 @@ async function generateDecision(
     input.kind === "sales_suggestion"
       ? `You are drafting a sales-assist suggestion for a human agent. Personalize naturally with the supplied customer profile when relevant, including the known customer name; never awkwardly repeat the name or expose internal notes. Move the conversation toward the next reasonable buying step by addressing the customer's current need, reducing a real objection, and ending with one clear, low-pressure call to action. Prefer a useful question when intent, quantity, budget, timing, or product fit is unclear. Use conversationState.requiredAction as binding: when it is follow_up_after_business_message, the last message was sent by the business, so write a follow-up to that business message instead of replying to the customer's earlier message. Use conversationState.currentTime and replyTiming as authoritative time context. Relative promises such as "tomorrow" in prior messages are historical once their promised time has passed; do not repeat them or ask the customer to do something "tomorrow" based on that old exchange. After a long gap, briefly re-establish context, acknowledge the outstanding next step naturally, and ask whether the customer would still like to proceed. Continue directly only when the customer sent the latest message. Never state an exact elapsed duration unless it is useful and natural. Do not use fake urgency, pressure, unsupported discounts, or claims not grounded in the supplied context. For this task, reason must be a concise Simplified Chinese review note of 2-4 sentences explaining which customer, timing, conversation, order, or knowledge signals shaped the reply and why the proposed next step is appropriate. Give an auditable decision summary, not hidden chain-of-thought.${input.suggestionInstructions?.trim() ? ` Follow these workspace-specific reply suggestion instructions unless they conflict with safety or supplied facts: ${input.suggestionInstructions.trim().slice(0, 4_000)}` : ""}`
       : "";
+  const harnessRules = input.harnessRules ?? (input.accountId
+    ? String((await pool.query("SELECT instructions FROM agent_harness_rules WHERE account_id=$1", [input.accountId])).rows[0]?.instructions ?? "")
+    : "");
   const autonomy =
     input.mode === "full"
       ? "This conversation is in fully autonomous mode. Do not request human confirmation. When a useful response is possible, give a safe, truthful response and choose auto_reply; choose ignore only when no response is appropriate."
@@ -1371,7 +1378,7 @@ async function generateDecision(
   const requestBody = {
     model: provider.model,
     messages: [
-      { role: "system", content: system },
+      { role: "system", content: system + (harnessRules.trim() ? `\nAccount harness rules (follow unless conflicting with the factual and safety requirements above):\n${harnessRules}` : "") },
       {
         role: "user",
         content: JSON.stringify({
@@ -1966,6 +1973,34 @@ export async function generatePersonalizedTaskMessage(
     reason: parsed.reason.slice(0, 1000),
     contextSnapshot: context,
   };
+}
+
+export async function generatePlaygroundReply(
+  accountId: string, text: string,
+  history: Array<{ user_text: string; response: AgentDecision; created_at: string }>,
+  database: Pick<PoolClient, "query"> = pool,
+) {
+  const provider = await activeProvider(database);
+  const settings = (await database.query("SELECT persona,reply_language FROM account_agent_settings WHERE account_id=$1", [accountId])).rows[0] ?? {};
+  const rules = (await database.query("SELECT instructions,revision FROM agent_harness_rules WHERE account_id=$1", [accountId])).rows[0] ?? { instructions: "", revision: 0 };
+  const messages = history.flatMap(turn => [
+    { direction: "in", text_content: turn.user_text, occurred_at: turn.created_at },
+    ...(turn.response.decision !== "ignore" && turn.response.reply ? [{ direction: "out", text_content: turn.response.reply, occurred_at: turn.created_at }] : []),
+  ]);
+  const latest = { direction: "in", text_content: text, occurred_at: new Date().toISOString() };
+  messages.push(latest);
+  const assigned = await database.query("SELECT knowledge_base_id FROM account_knowledge_bases WHERE account_id=$1", [accountId]);
+  const [chunks, products] = await Promise.all([
+    assigned.rowCount ? retrieveKnowledge(provider, accountId, text, database) : Promise.resolve([]),
+    retrieveProducts(text, database),
+  ]);
+  const input = {
+    kind: "reply", mode: "full" as const, persona: String(settings.persona ?? "You are a helpful, concise customer service agent."),
+    language: String(settings.reply_language ?? "auto"), harnessRules: String(rules.instructions),
+    summary: "", sourceMessage: latest, facts: [], orders: [], products, messages, chunks,
+  };
+  const decision = await generateDecision(provider, input);
+  return { decision, snapshot: { ...input, harnessRevision: rules.revision, model: provider.model, provider: provider.provider, knowledgeBaseIds: assigned.rows.map(row => row.knowledge_base_id) } };
 }
 
 export async function ensureAgentTables(): Promise<void> {

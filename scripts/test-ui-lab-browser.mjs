@@ -17,10 +17,11 @@ import {createRoot} from 'react-dom/client';
 import {UiLab} from './app/ui-lab/ui-lab';
 createRoot(document.getElementById('root')).render(<React.StrictMode><UiLab/></React.StrictMode>);`;
 const bundle = await build({ stdin: { contents: entry, resolveDir: root, loader: "tsx" }, bundle: true,
-  write: false, format: "iife", platform: "browser", define: { "process.env.NODE_ENV": '"development"' } });
+  write: false, format: "iife", platform: "browser", define: { "process.env.NODE_ENV": '"development"', "process.env.NEXT_PUBLIC_RELAY_API_URL": '""' } });
 const globalCss = (await postcss([tailwindcss()]).process(await readFile(resolve(root, "app/globals.css"), "utf8"),
   { from: resolve(root, "app/globals.css") })).css;
 const css = [globalCss, await readFile(resolve(root, "app/ui/ui.css"), "utf8"),
+  await readFile(resolve(root, "app/agent-playground.css"), "utf8"),
   await readFile(resolve(root, "app/ui-lab/ui-lab.css"), "utf8")].join("\n");
 const server = createServer(async (request, response) => {
   if (request.url === "/bundle.js") { response.setHeader("content-type", "text/javascript"); response.end(bundle.outputFiles[0].text); }
