@@ -104,6 +104,8 @@ UI 治理基线见 [UI 稳定性标准](docs/ui-standards.md)，项目开发约�
 
 基础验证：`npm run lint`、`npm test`。组件浏览器回归：`npm run test:ui`，需本机可解析 Playwright 及 Chromium；覆盖桌面、手机与低高度视口，并验证分组导航切换和响应式呈现，截图输出到 `outputs/ui-lab/`。真实缩放、软键盘和跨浏览器验收要求见标准文档。
 
+系统设置中的 API 密钥和 Messenger Pages 页面已按同一可读性基线整理：权限、密钥元信息、OAuth 回调地址和 Page 状态使用更大的正文与辅助字号；刷新、保存、连接、测试、停用和删除等操作保留清晰间距，并在窄屏自动换行，便于间隔一段时间后仍能快速确认配置关系。
+
 网站品牌图使用根目录的 `relaydesk-logo.png`：`public/relaydesk-logo-512.png` 保留完整图案和文字，`public/relaydesk-icon-{32,64,180,192,512}.png` 为从原图裁出的标志，分别用于浏览器图标、页面、Apple 图标及其他图标用途。工作台、公开页面与浏览器标签共用该标志；更新源图后需重新生成这些尺寸并重新构建部署。
 
 ## 多实例邮件 Provider 与渠道配置
