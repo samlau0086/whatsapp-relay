@@ -12,9 +12,9 @@ import {chromium} from "playwright";
 const require=createRequire(new URL("../services/api/package.json",import.meta.url));
 const {build}=require("esbuild"),root=fileURLToPath(new URL("..",import.meta.url));
 const accounts=[{id:"channel-a",name:"网站客服",platform:"livechat"},{id:"channel-b",name:"海外销售 WhatsApp",platform:"whatsapp"}];
-const entry=`import React from 'react';import {createRoot} from 'react-dom/client';import {EmailProviderSettings} from './app/email-provider-settings';const noop=()=>{};createRoot(document.getElementById('root')).render(<EmailProviderSettings token="fixture" accounts={${JSON.stringify(accounts)}} onToken={noop} onToast={noop}/>);`;
+const entry=`import React from 'react';import {createRoot} from 'react-dom/client';import {EmailProviderSettings} from './app/email-provider-settings';const noop=()=>{};createRoot(document.getElementById('root')).render(<div className="rd-workspace"><div className="rd-settings-content"><EmailProviderSettings token="fixture" accounts={${JSON.stringify(accounts)}} onToken={noop} onToast={noop}><label>邮箱草稿<input aria-label="邮箱草稿"/></label></EmailProviderSettings></div></div>);`;
 const bundle=await build({stdin:{contents:entry,resolveDir:root,loader:"tsx"},bundle:true,write:false,format:"iife",platform:"browser",define:{"process.env.NODE_ENV":'"production"',"process.env.NEXT_PUBLIC_RELAY_API_URL":'""'}});
-const css=(await postcss([tailwindcss()]).process(await readFile(resolve(root,"app/globals.css"),"utf8"),{from:resolve(root,"app/globals.css")})).css;
+const css=(await postcss([tailwindcss()]).process(await readFile(resolve(root,"app/globals.css"),"utf8"),{from:resolve(root,"app/globals.css")})).css+await readFile(resolve(root,"app/ui/ui.css"),"utf8");
 const server=createServer((request,response)=>{
   if(request.url==="/bundle.js"){response.setHeader("content-type","text/javascript");response.end(bundle.outputFiles[0].text);}
   else{response.setHeader("content-type","text/html");response.end(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}html,body{height:auto;overflow:visible}body{padding:16px}</style><div id="root"></div><script src="/bundle.js"></script></html>`);}
@@ -62,7 +62,15 @@ try{
     await page.getByRole("button",{name:"发送测试邮件",exact:true}).click();
     await page.waitForFunction(()=>!document.querySelector('[aria-busy="true"]'));
     assert.equal(writes[2].data.recipientEmail,"test@example.com");
+    await page.getByLabel("配置名称",{exact:true}).fill("切换保留的草稿");
+    const steps=page.getByRole("navigation",{name:"邮件配置步骤"});
+    await steps.getByRole("button",{name:/2. 渠道分配/}).click();
     const rows=page.locator(".email-channel-binding");
+    assert.ok((await rows.nth(0).textContent()).includes("当前生效：SMTP 主账号"));
+    await rows.nth(0).locator("select").selectOption("smtp-b");
+    assert.ok((await rows.nth(0).textContent()).includes("选择尚未保存"));
+    assert.ok((await rows.nth(0).textContent()).includes("当前生效：SMTP 主账号"));
+    await layout("channels");
     for(const [index,id] of ["smtp-b","resend-b"].entries()){
       await rows.nth(index).locator("select").selectOption(id);await rows.nth(index).getByRole("button",{name:"保存",exact:true}).click();
       await page.waitForFunction(()=>!document.querySelector('[aria-busy="true"]'));
@@ -71,10 +79,34 @@ try{
     await rows.nth(0).locator("select").selectOption("");await rows.nth(0).getByRole("button",{name:"保存",exact:true}).click();
     await page.waitForFunction(()=>!document.querySelector('[aria-busy="true"]'));
     assert.equal(bindings["channel-a"],undefined);assert.equal(bindings["channel-b"],"resend-b");
+    await steps.getByRole("button",{name:/3. 收件邮箱/}).click();
+    await page.getByLabel("邮箱草稿").fill("未保存的邮箱");
+    await steps.getByRole("button",{name:/1. 发信服务/}).click();
+    assert.equal(await page.getByLabel("配置名称",{exact:true}).inputValue(),"切换保留的草稿");
+    await steps.getByRole("button",{name:/3. 收件邮箱/}).click();
+    assert.equal(await page.getByLabel("邮箱草稿").inputValue(),"未保存的邮箱");
+    await steps.getByRole("button",{name:/1. 发信服务/}).click();
     failSave=true;await page.getByLabel("配置名称",{exact:true}).fill("保留未保存名称");
     await page.getByRole("button",{name:"保存配置",exact:true}).click();await page.getByRole("alert").waitFor();
     assert.equal(await page.getByLabel("配置名称",{exact:true}).inputValue(),"保留未保存名称");
-    await layout("edited");assert.deepEqual(errors,[]);await page.close();
+    await layout("edited");
+    await steps.getByRole("button",{name:/2. 渠道分配/}).click();
+    await rows.nth(0).locator("select").selectOption("resend-a");
+    await rows.nth(0).getByRole("button",{name:"保存",exact:true}).click();
+    await page.getByRole("alert").waitFor();
+    assert.equal(await rows.nth(0).locator("select").inputValue(),"resend-a");
+    assert.ok((await rows.nth(0).textContent()).includes("选择尚未保存"));
+    failSave=false;providers=providers.map(item=>({...item,enabled:false,isDefault:false}));bindings={"channel-a":"smtp-b"};
+    await page.reload();await page.getByRole("button",{name:"SMTP 主账号",exact:false}).waitFor();
+    await page.getByRole("navigation",{name:"邮件配置步骤"}).getByRole("button",{name:/2. 渠道分配/}).click();
+    assert.ok((await rows.nth(0).textContent()).includes("指定服务不可用，无法发信"));
+    assert.ok((await rows.nth(1).textContent()).includes("邮箱自身 SMTP / OAuth"));
+    await layout("unavailable");
+    providers=[];bindings={};await page.reload();
+    await page.getByText("尚未添加发信服务",{exact:true}).waitFor();
+    await page.getByRole("button",{name:"新增 SMTP",exact:true}).click();
+    await page.getByLabel("SMTP Host",{exact:true}).waitFor();
+    assert.deepEqual(errors,[]);await page.close();
     async function layout(state){
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       for(const control of await page.locator("input,select,button").all()){
@@ -83,5 +115,5 @@ try{
       await page.screenshot({path:resolve(output,`${state}-${viewport.width}x${viewport.height}.png`),fullPage:true});
     }
   }
-  console.log("3 种视口：同类型多实例、新增保存、密钥留空、测试邮件、独立绑定与取消绑定、失败保留及布局检查通过。");
+  console.log("3 种视口：多实例、新增保存、密钥留空、测试邮件、绑定与取消绑定、切换保留草稿、失败保留、不可用服务、无默认与空状态及布局检查通过。");
 }finally{await browser?.close();await new Promise(done=>server.close(done));}

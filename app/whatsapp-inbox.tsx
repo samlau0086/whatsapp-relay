@@ -5645,7 +5645,7 @@ function SettingsPanel({token,role,accounts,onToken,onToast,onAccountsChanged}:{
     window.history.replaceState(window.history.state,"",`/settings?${params.toString()}`);
   };
   if(role!=="admin")return <section className="management-panel"><EmptyState title="需要管理员权限" text="只有管理员可以查看或修改 AI Provider 与密钥配置。"/></section>;
-  return <section className="management-panel settings-panel"><header className="management-head"><div><span className="eyebrow">系统设置</span><h1>工作区配置</h1><p>集中管理 WhatsApp、Facebook Messenger、LiveChat、自动回复、知识库、Provider 和业务规则。</p></div></header><div className="rd-settings-layout"><SectionNav label="设置分类" items={SETTINGS_NAV} value={tab} onChange={selectTab}/><div className="rd-settings-content">{tab==="cloud"?<CloudApiSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="messenger"?<MessengerSettingsPanel token={token} onToken={onToken} onToast={onToast} onAccountsChanged={onAccountsChanged}/>:tab==="livechat"?<LivechatSettingsPanel token={token} onToken={onToken} onToast={onToast} onAccountsChanged={onAccountsChanged}/>:tab==="apiKeys"?<ApiKeySettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="agent"?<AiAgentSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="tasks"?<TaskAgentSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="proactive"?<ProactiveOutreachSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="knowledge"?<KnowledgeBaseSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="translation"?<TranslationSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="speech"?<TtsSettingsPanel token={token} role={role} onToken={onToken} onToast={onToast}/>:tab==="email"?<> <MailboxSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/><EmailSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/></> :tab==="currency"?<CurrencySettingsPanel token={token} role={role} onToken={onToken} onToast={onToast}/>:tab==="productImport"?<ProductImportSourcesPanel token={token} onToken={onToken} onToast={onToast}/>:<OrderSettingsPanel token={token} onToken={onToken} onToast={onToast}/>}</div></div></section>;
+  return <section className="management-panel settings-panel"><header className="management-head"><div><span className="eyebrow">系统设置</span><h1>工作区配置</h1><p>集中管理 WhatsApp、Facebook Messenger、LiveChat、自动回复、知识库、Provider 和业务规则。</p></div></header><div className="rd-settings-layout"><SectionNav label="设置分类" items={SETTINGS_NAV} value={tab} onChange={selectTab}/><div className="rd-settings-content">{tab==="cloud"?<CloudApiSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="messenger"?<MessengerSettingsPanel token={token} onToken={onToken} onToast={onToast} onAccountsChanged={onAccountsChanged}/>:tab==="livechat"?<LivechatSettingsPanel token={token} onToken={onToken} onToast={onToast} onAccountsChanged={onAccountsChanged}/>:tab==="apiKeys"?<ApiKeySettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="agent"?<AiAgentSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="tasks"?<TaskAgentSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="proactive"?<ProactiveOutreachSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/>:tab==="knowledge"?<KnowledgeBaseSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="translation"?<TranslationSettingsPanel token={token} onToken={onToken} onToast={onToast}/>:tab==="speech"?<TtsSettingsPanel token={token} role={role} onToken={onToken} onToast={onToast}/>:tab==="email"?<EmailSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}><MailboxSettingsPanel token={token} accounts={accounts} onToken={onToken} onToast={onToast}/></EmailSettingsPanel> :tab==="currency"?<CurrencySettingsPanel token={token} role={role} onToken={onToken} onToast={onToast}/>:tab==="productImport"?<ProductImportSourcesPanel token={token} onToken={onToken} onToast={onToast}/>:<OrderSettingsPanel token={token} onToken={onToken} onToast={onToast}/>}</div></div></section>;
 }
 
 type ApiKeyScope="products:read"|"products:write"|"messages:read"|"messages:send"|"conversations:write"|"contacts:write";
@@ -6207,7 +6207,7 @@ function MailboxSettingsPanel({token,onToken,onToast,accounts}:{token:string;onT
         <div className="provider-form mailbox-editor">
           {!editing.id&&<label>验证方式<select value={String(editing.authType??"password")} onChange={event=>setEditing({...editing,authType:event.target.value})}><option value="password">邮箱密码 / 应用密码</option><option value="microsoft">Microsoft OAuth (Outlook / Live / Hotmail)</option><option value="google">Google OAuth (Gmail API 收件)</option></select></label>}
           <div className="provider-form-grid">
-            <label>映射渠道<select disabled={Boolean(editing.id)&&(editing.authType==="microsoft"||editing.authType==="google")} value={String(editing.accountId ?? "")} onChange={e => setEditing({...editing, accountId: e.target.value})}>{mailboxChannels.map(a => <option key={a.id} value={a.id}>{a.platform==="livechat"?"Live Chat":"WhatsApp"} · {a.name}</option>)}</select></label>
+            <label>来信归属渠道<select disabled={Boolean(editing.id)&&(editing.authType==="microsoft"||editing.authType==="google")} value={String(editing.accountId ?? "")} onChange={e => setEditing({...editing, accountId: e.target.value})}>{mailboxChannels.map(a => <option key={a.id} value={a.id}>{a.platform==="livechat"?"Live Chat":"WhatsApp"} · {a.name}</option>)}</select></label>
             <label>邮箱地址<input type="email" disabled={Boolean(editing.id)&&(editing.authType==="microsoft"||editing.authType==="google")} value={String(editing.address ?? "")} onChange={e => setEditing({...editing, address: e.target.value})}/></label>
           </div>
           {editing.authType!=="microsoft"&&editing.authType!=="google"&&<>
@@ -6239,26 +6239,28 @@ function MailboxSettingsPanel({token,onToken,onToast,accounts}:{token:string;onT
         </div>
   ):null;
   return (
-    <section className="provider-form agent-card mailbox-settings-panel">
+    <section className="provider-form agent-card mailbox-settings-panel rd-mailbox-settings">
       <header>
         <div>
-          <h2>会话邮箱配置</h2>
-          <p>邮箱归属于 WhatsApp 或 Live Chat 渠道；收件使用 IMAP，发件使用渠道指定或工作区默认 Provider，未配置时使用邮箱 SMTP。</p>
+          <h2>3. 收件邮箱（可选）</h2>
+          <p>将客户来信归入 WhatsApp 或 Live Chat 渠道。Gmail 通过 API 读取所选标签，其他邮箱通过 IMAP 收件。</p>
         </div>
         <button className="primary-action" onClick={() => setEditing(blank())}><Plus size={14}/>新增邮箱</button>
       </header>
+      <p className="rd-email-description">邮箱的发件开关只控制此邮箱，不会停用渠道发信服务。Gmail 授权仅用于收件，发信需使用前两项中的服务。</p>
       {items.map(item => (
         <Fragment key={String(item.id)}>
         <article className="api-key-list">
           <div>
             <b>{String(item.address)}</b>
-            <small>{accounts.find(account => account.id === String(item.account_id))?.name ?? String(item.account_id)} · {Boolean(item.is_primary) ? "主邮箱" : "备用邮箱"} · 收件{Boolean(item.receive_enabled??item.enabled) ? "已启用" : "已停用"} · 发件{Boolean(item.send_enabled??item.enabled) ? "已启用" : "已停用"}</small>
+            <small>来信归入：{accounts.find(account => account.id === String(item.account_id))?.name ?? String(item.account_id)} · {Boolean(item.is_primary) ? "主邮箱" : "备用邮箱"}</small>
+            <small>收件{Boolean(item.receive_enabled??item.enabled) ? "已启用" : "已停用"} · 邮箱发件{Boolean(item.send_enabled??item.enabled) ? "已启用" : "已停用"}</small>
             {item.last_error && <small className="login-error">{String(item.last_error)}</small>}
           </div>
           <span>
             <button className="secondary-action" onClick={() => void syncNow(String(item.id))} disabled={Boolean(syncingId)||!Boolean(item.receive_enabled??item.enabled)}>{syncingId===String(item.id)?"正在同步…":"立即同步"}</button><button className="secondary-action" onClick={() => void test(String(item.id))}>测试连接</button>
             {item.auth_type==="microsoft"&&<><span>Microsoft OAuth</span><button className="secondary-action" disabled={busy} onClick={()=>void authorizeMicrosoft(String(item.account_id),String(item.address))}>重新授权</button></>}
-            {item.auth_type==="google"&&<><span>Google API</span><select aria-label={`${String(item.address)} Gmail 收件标签`} value={String(item.gmail_label_id??"")} disabled={busy} onFocus={()=>void loadGoogleLabels(String(item.id))} onChange={event=>void chooseGoogleLabel(String(item.id),event.target.value)}><option value="" disabled>选择收件标签</option>{Boolean(item.gmail_label_id)&&!(gmailLabels[String(item.id)]??[]).some(label=>label.id===item.gmail_label_id)&&<option value={String(item.gmail_label_id)}>已保存标签（{String(item.gmail_label_id)}）</option>}{(gmailLabels[String(item.id)]??[]).map(label=><option key={label.id} value={label.id}>{label.name}</option>)}</select>{gmailLabelErrors[String(item.id)]&&<small role="alert" className="login-error">{gmailLabelErrors[String(item.id)]}</small>}<button className="secondary-action" disabled={busy} onClick={()=>void authorizeGoogle(String(item.account_id),String(item.address))}>重新授权</button></>}
+            {item.auth_type==="google"&&<><span>Google API · 仅收件</span><label className="rd-mailbox-label">Gmail 收件标签<select aria-label={`${String(item.address)} Gmail 收件标签`} value={String(item.gmail_label_id??"")} disabled={busy} onFocus={()=>void loadGoogleLabels(String(item.id))} onChange={event=>void chooseGoogleLabel(String(item.id),event.target.value)}><option value="" disabled>选择收件标签</option>{Boolean(item.gmail_label_id)&&!(gmailLabels[String(item.id)]??[]).some(label=>label.id===item.gmail_label_id)&&<option value={String(item.gmail_label_id)}>已保存标签（{String(item.gmail_label_id)}）</option>}{(gmailLabels[String(item.id)]??[]).map(label=><option key={label.id} value={label.id}>{label.name}</option>)}</select><small>选择后自动保存，仅同步之后的新来信。</small></label>{gmailLabelErrors[String(item.id)]&&<small role="alert" className="login-error">{gmailLabelErrors[String(item.id)]}</small>}<button className="secondary-action" disabled={busy} onClick={()=>void authorizeGoogle(String(item.account_id),String(item.address))}>重新授权</button></>}
             <button className="secondary-action" onClick={() => setEditing({...item, accountId: String(item.account_id),displayName:String(item.display_name??""),isPrimary:Boolean(item.is_primary),receiveEnabled:Boolean(item.receive_enabled??item.enabled),sendEnabled:Boolean(item.send_enabled??item.enabled),smtpUsername:String(item.smtp_username??""), authType:item.auth_type==="microsoft"?"microsoft":item.auth_type==="google"?"google":"password",imapHost: String(item.imap_host ?? ""), imapPort: Number(item.imap_port ?? 993), imapUsername: String(item.imap_username ?? ""), smtpHost: String(item.smtp_host ?? ""), smtpPort: Number(item.smtp_port ?? 465), smtpTls: String(item.smtp_tls ?? "tls")})}>编辑</button>
             <button className="danger-text" onClick={() => void remove(String(item.id))}><Trash2 size={13}/>删除</button>
           </span>
@@ -6266,7 +6268,7 @@ function MailboxSettingsPanel({token,onToken,onToast,accounts}:{token:string;onT
         {editing?.id===item.id&&editor}
         </Fragment>
       ))}
-      {!items.length && <p className="empty-note">尚未配置会话邮箱</p>}
+      {!items.length && <p className="empty-note">尚未连接收件邮箱；仅发送邮件可只配置发信服务与渠道分配。</p>}
       {editing&&!editing.id&&editor}
     </section>
   );

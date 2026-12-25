@@ -8,11 +8,11 @@ test("会话邮箱映射渠道包含 Live Chat，默认值和编辑选项使用�
   const panel=source.slice(source.indexOf("function MailboxSettingsPanel("),source.indexOf("type ProactiveTemplate="));
   assert.match(panel,/mailboxChannels=accounts\.filter\(account=>account\.platform==="whatsapp"\|\|account\.platform==="livechat"\)/);
   assert.match(panel,/accountId:mailboxChannels\[0\]\?\.id\?\?""/);
-  assert.match(panel,/<label>映射渠道<select/);
+  assert.match(panel,/<label>来信归属渠道<select/);
   assert.match(panel,/mailboxChannels\.map\(/);
   assert.match(panel,/a\.platform==="livechat"\?"Live Chat":"WhatsApp"/);
   assert.doesNotMatch(panel,/映射 WhatsApp 账号|邮箱归属于 WhatsApp 账号/);
-  for(const control of [/<label>映射渠道<select disabled=\{([^}]+)\}/,/<label>邮箱地址<input type="email" disabled=\{([^}]+)\}/]){
+  for(const control of [/<label>来信归属渠道<select disabled=\{([^}]+)\}/,/<label>邮箱地址<input type="email" disabled=\{([^}]+)\}/]){
     const condition=panel.match(control)?.[1];
     assert.ok(condition,"渠道和邮箱地址必须保留 OAuth 编辑保护");
     const isDisabled=new Function("editing",`return (${condition});`);

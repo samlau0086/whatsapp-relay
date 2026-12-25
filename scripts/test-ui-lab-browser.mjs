@@ -46,6 +46,14 @@ try {
     page.on("request", request => { if (request.url().includes("/api/")) apiCalls.push(request.url()); });
     await page.goto(`http://127.0.0.1:${server.address().port}/ui-lab`);
     await page.getByRole("heading", { name: "组件验收" }).waitFor();
+    const email = page.getByRole("region", {name:"邮件配置验收"});
+    await email.getByRole("button", {name:/2. 渠道分配/}).click();
+    assert.equal(await email.getByRole("combobox").inputValue(), "");
+    await email.getByRole("combobox").selectOption("lab-resend");
+    await email.getByRole("button", {name:"保存",exact:true}).click();
+    await email.getByRole("button", {name:/3. 收件邮箱/}).click();
+    assert.equal(await email.getByText("测试来信归入：网站客服 · 收件已启用").isVisible(),true);
+    await email.getByRole("button", {name:/1. 发信服务/}).click();
     const boundary = page.getByRole("region", { name: "会话已结束" });
     assert.equal(await boundary.getByRole("separator").textContent(), "-------Chat Ended-------");
     await boundary.getByRole("button", { name: "发送 transcript" }).click();
@@ -64,7 +72,7 @@ try {
       await page.getByRole("navigation", { name: "验收分类" }).getByRole("button", { name: "AI 翻译" }).click();
     }
     assert.equal(await page.locator(".rd-lab-nav-state").textContent(), "当前分类：AI 翻译");
-    const loadingButton = page.getByRole("button", { name: "保存配置", exact: true });
+    const loadingButton = page.getByRole("region", {name:"操作",exact:true}).getByRole("button", { name: "保存配置", exact: true });
     const before = await loadingButton.boundingBox();
     await loadingButton.click();
     assert.equal(await loadingButton.isDisabled(), true);

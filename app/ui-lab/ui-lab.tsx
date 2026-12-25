@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { LivechatSessionBoundary } from "../livechat-session-boundary";
 import { AgentPlayground } from "../agent-playground";
 import { AgentProviderSettings } from "../agent-provider-settings";
+import { EmailProviderSettings } from "../email-provider-settings";
+import { createEmailSettingsFixture } from "./email-settings-fixture";
 import { createAgentProviderFixture, createPlaygroundFixture } from "./playground-fixture";
 import { AsyncState, Button, Dialog, Drawer, FormField, IconButton, Popover, SectionNav, type AsyncStatus, type SectionNavItem } from "../ui";
 
@@ -17,6 +19,7 @@ const LAB_NAV_ITEMS: SectionNavItem<"channels" | "automation" | "orders">[] = [
 export function UiLab() {
   const [playgroundRequest] = useState(() => createPlaygroundFixture());
   const [providerRequest] = useState(() => createAgentProviderFixture());
+  const [emailRequest] = useState(() => createEmailSettingsFixture());
   const [editor, setEditor] = useState(false);
   const [endPreview, setEndPreview] = useState(false);
   const [drawer, setDrawer] = useState(false);
@@ -116,6 +119,12 @@ export function UiLab() {
           <ul>{["网站客服 · 亚洲团队", "售前咨询 / International-Sales-Channel-With-A-Very-Long-Unbroken-Name-2026", "订单跟进 · 欧洲团队"].map((item, index) =>
             <li key={item}><span className="rd-lab-record-index">0{index + 1}</span><span>{item}</span><span className="rd-lab-badge">已启用</span></li>)}</ul>
         </AsyncState></div>
+      </section>
+      <section className="rd-lab-section" aria-label="邮件配置验收">
+        <EmailProviderSettings token="" onToken={() => {}} onToast={setNotice} request={emailRequest}
+          accounts={[{id:"lab-email-channel",name:"网站客服",platform:"livechat"}]}>
+          <h2>3. 收件邮箱（可选）</h2><p>测试来信归入：网站客服 · 收件已启用</p>
+        </EmailProviderSettings>
       </section>
       <AgentProviderSettings token="" onToken={() => {}} request={providerRequest} />
       <AgentPlayground accountId="lab-account" token="" onToken={() => {}} request={playgroundRequest} />
